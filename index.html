@@ -270,6 +270,9 @@
     .v-miss { color: #fda4af; margin-top: 6px; }
     .v-trap { color: #fde68a; margin-top: 6px; }
     .v-model { margin-top: 8px; padding: 10px; background: rgba(16, 185, 129, 0.1); border-radius: 8px; }
+    .ocr-status { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: rgba(34, 211, 238, 0.1); border: 1px solid rgba(34, 211, 238, 0.3); font-size: 0.82rem; color: #bae6fd; }
+    .score-bar-track { height: 8px; border-radius: 999px; background: #080d15; margin: 8px 0 10px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan)); transition: width 0.4s ease; }
     .full-w { width: 100%; }
 
     body.perf-lite .topbar, body.perf-lite .bottombar, body.perf-lite .lock-card, body.perf-lite .modal-overlay { backdrop-filter: none !important; }
@@ -462,9 +465,10 @@
           <img id="photoPreviewImg" alt="উত্তরপত্র" />
           <div id="photoMetaLine" style="font-size:0.76rem;color:var(--accent-cyan);margin-top:4px;"></div>
         </div>
-        <label>আপনার লেখা উত্তরটি এখানে লিখুন:</label>
-        <textarea id="studentWrittenText" rows="3" placeholder="খাতার মূল কথা লিখুন বা ছবি যুক্ত করে যাচাই করুন..."></textarea>
-        <button id="runVerifyBtn" type="button" class="accent-btn full-w">উত্তর যাচাই করুন</button>
+        <div id="ocrStatusBox" class="ocr-status hidden"></div>
+        <label>পাঠিত বাংলা লেখা / আপনার উত্তর (প্রয়োজনে এডিট করুন):</label>
+        <textarea id="studentWrittenText" rows="4" placeholder="খাতার ছবি আপলোড করলে AI স্বয়ংক্রিয়ভাবে বাংলা হাতের লেখা পড়বে, অথবা সরাসরি এখানে উত্তর লিখুন..."></textarea>
+        <button id="runVerifyBtn" type="button" class="accent-btn full-w">বাংলা হাতের লেখা ও উত্তর যাচাই করুন</button>
         <div id="verifyResult"></div>
       </div>
     </div>
@@ -1010,43 +1014,83 @@
       }
     }
 
-    // ৫. ERC-YAN শিক্ষক AI ও ছবি যাচাই
+    // ৫. ERC-YAN শিক্ষক AI (ফুল-ব্যাংক Q&A + বাংলা হাতের লেখা OCR + স্মার্ট বোর্ড পরীক্ষক)
+    function normBn(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/অ্যামাইনো/g, "অ্যামিনো")
+        .replace(/গ্লাইকোসাইটিক/g, "গ্লাইকোসাইডিক")
+        .replace(/রিডিউসিং/g, "বিজারক")
+        .replace(/নন-বিজারক|নন বিজারক|নন-রিডিউসিং|নন রিডিউসিং/g, "অবিজারক")
+        .replace(/α|alpha/g, "আলফা")
+        .replace(/β|beta/g, "বিটা")
+        .replace(/h₂o|h2o/g, "পানি")
+        .replace(/co₂|co2/g, "কার্বনডাইঅক্সাইড")
+        .replace(/cu²⁺|cu2\+/g, "কপার")
+        .replace(/cu₂o|cu2o/g, "লালঅধঃক্ষেপ")
+        .replace(/[\s\?\।\,\-\(\)\:\;\"\'\!\’\‘\“\”\.]+/g, "");
+    }
+
     const KB = [
       { kw: ["রাইবোজ", "ডি-অক্সিরাইবোজ", "rna", "dna", "ফারফিউরাল", "লেভুলিনিক"], title: "রাইবোজ বনাম ডি-অক্সিরাইবোজ", s1: "রাইবোজ (C₅H₁₀O₅) RNA ও ATP-এর একক; ডি-অক্সিরাইবোজ (C₅H₁₀O₄) DNA-এর একক।", s2: "২নং কার্বনে অক্সিজেন থাকলে রাইবোজ, না থাকলে ডি-অক্সিরাইবোজ। গাঢ় HCl-এ রাইবোজ ফারফিউরাল ও ডি-অক্সিরাইবোজ লেভুলিনিক অ্যাসিড দেয়।", s3: "রাইবোজের গলনাঙ্ক ৯৫°C।" },
       { kw: ["সুক্রোজ", "অবিজারক", "১,২", "গ্লাইকোসাইডিক"], title: "সুক্রোজের গঠন ও অবিজারক ধর্ম", s1: "α-D-গ্লুকোজের C-1 ও β-D-ফ্রুক্টোজের C-2 α-1,2 বন্ধনে যুক্ত হয়ে (১ অণু H₂O অপসারণে) সুক্রোজ (গলনাঙ্ক ১৮৮°C) গঠিত হয়।", s2: "কোনো মুক্ত -CHO বা >C=O না থাকায় সুক্রোজ অবিজারক শর্করা।", s3: "ম্যালটোজ α-1,4 এবং সেলোবায়োজ β-1,4।" },
       { kw: ["স্টার্চ", "সেলুলোজ", "গ্লাইকোজেন", "অ্যামাইলোজ", "আয়োডিন"], title: "স্টার্চ, সেলুলোজ ও গ্লাইকোজেন", s1: "স্টার্চে ২২% অ্যামাইলোজ ও ৭৮% অ্যামাইলোপেকটিন; সেলুলোজ β-D-গ্লুকোজের অশাখ β-1,4 পলিমার।", s2: "আয়োডিনে স্টার্চ গাঢ় নীল, গ্লাইকোজেন লালচে-বেগুনি, সেলুলোজ বর্ণহীন।", s3: "মানুষে সেলুলেজ এনজাইম নেই।" },
-      { kw: ["জুইটার", "অ্যামিনো", "পেপটাইড", "প্রোটিন", "ইনসুলিন"], title: "অ্যামিনো অ্যাসিড, জুইটার আয়ন ও প্রোটিন", s1: "২০ প্রকার অ্যামিনো অ্যাসিড পেপটাইড বন্ধনে (-CO-NH-) যুক্ত হয়ে প্রোটিন (৪.১ kcal/g) গঠন করে।", s2: "জলীয় দ্রবণে -NH₃⁺ ও -COO⁻ একসাথে থাকায় জুইটার আয়ন গঠিত হয়।", s3: "অত্যাবশ্যকীয়: প্রাপ্তবয়স্কে ৮টি, শিশুতে ১০টি।" },
-      { kw: ["কোলেস্টেরল", "hdl", "ldl", "লিপিড", "সিস", "ট্রান্স"], title: "লিপিড ও কোলেস্টেরল (HDL / LDL)", s1: "কোলেস্টেরল ২৭-কার্বন স্টেরল; রক্তে ০.১৫–১.২০%।", s2: "HDL (>40 mg/dl) ভালো, LDL (<100 mg/dl) আদর্শ; মহিলাদের HDL বেশি হওয়ায় হৃদরোগ কম হয়।", s3: "রাবার ৩,০০০–৬,০০০ আইসোপ্রিন এককে গঠিত।" },
-      { kw: ["এনজাইম", "তালা", "induced fit", "কো-এনজাইম", "পেকটিনেজ", "ট্রিপসিন", "ইউরোকাইনেজ"], title: "এনজাইমের ক্রিয়াকৌশল ও ব্যবহার", s1: "প্রোটিনধর্মী জৈব অণুঘটক (ব্যতিক্রম: রাইবোজাইম RNA), পরম তাপমাত্রা ৩৫°C–৪০°C, pH ৬–৯।", s2: "এমিল ফিশার (১৮৯৪) তালা-চাবি এবং কোশল্যান্ড (১৯৫৮) Induced Fit মতবাদ দেন।", s3: "পেকটিনেজ (রস), রেনিন (পনির), ট্রিপসিন (ছানি), ইউরোকাইনেজ (জমাট রক্ত)।" }
+      { kw: ["জুইটার", "অ্যামিনো", "পেপটাইড", "প্রোটিন", "ইনসুলিন", "ইন্টারফেরন"], title: "অ্যামিনো অ্যাসিড, জুইটার আয়ন ও প্রোটিন", s1: "২০ প্রকার অ্যামিনো অ্যাসিড পেপটাইড বন্ধনে (-CO-NH-) যুক্ত হয়ে প্রোটিন (৪.১ kcal/g) গঠন করে।", s2: "জলীয় দ্রবণে -NH₃⁺ ও -COO⁻ একসাথে থাকায় জুইটার আয়ন গঠিত হয়।", s3: "অত্যাবশ্যকীয়: প্রাপ্তবয়স্কে ৮টি, শিশুতে ১০টি।" },
+      { kw: ["কোলেস্টেরল", "hdl", "ldl", "লিপিড", "সিস", "ট্রান্স", "ফসফোলিপিড"], title: "লিপিড ও কোলেস্টেরল (HDL / LDL)", s1: "কোলেস্টেরল ২৭-কার্বন স্টেরল; রক্তে ০.১৫–১.২০%।", s2: "HDL (>40 mg/dl) ভালো, LDL (<100 mg/dl) আদর্শ; মহিলাদের HDL বেশি হওয়ায় হৃদরোগ কম হয়।", s3: "রাবার ৩,০০০–৬,০০০ আইসোপ্রিন এককে গঠিত।" },
+      { kw: ["এনজাইম", "তালা", "induced fit", "কো-এনজাইম", "পেকটিনেজ", "ট্রিপসিন", "ইউরোকাইনেজ", "ক্যাটালেজ"], title: "এনজাইমের ক্রিয়াকৌশল ও ব্যবহার", s1: "প্রোটিনধর্মী জৈব অণুঘটক (ব্যতিক্রম: রাইবোজাইম RNA), পরম তাপমাত্রা ৩৫°C–৪০°C, pH ৬–৯।", s2: "এমিল ফিশার (১৮৯৪) তালা-চাবি এবং কোশল্যান্ড (১৯৫৮) Induced Fit মতবাদ দেন।", s3: "পেকটিনেজ (রস), রেনিন (পনির), ট্রিপসিন (ছানি), ইউরোকাইনেজ (জমাট রক্ত)।" }
     ];
+
     const RUBRICS = [
-      { id: "sucrose", title: "সুক্রোজের গঠন ও অবিজারক হওয়ার কারণ", kws: ["আলফা", "বিটা", "ফ্রুক্টোজ", "১,২", "গ্লাইকোসাইডিক", "অবিজারক"], tip: "α-D-গ্লুকোজ (C-1) ও β-D-ফ্রুক্টোজ (C-2), α-1,2 বন্ধন, -H₂O এবং মুক্ত -CHO/>C=O না থাকা—এই ৪টি মূল কথা লিখুন।" },
-      { id: "peptide", title: "পেপটাইড বন্ধন ও প্রোটিন সংশ্লেষণ", kws: ["কার্বোক্সিল", "অ্যামিনো", "পানি", "পেপটাইড", "৫১"], tip: "-COOH থেকে -OH ও -NH₂ থেকে -H মিলে ১ অণু H₂O অপসারণ ও -CO-NH- বন্ধন উল্লেখ করুন।" },
-      { id: "starch-cell", title: "স্টার্চ বনাম সেলুলোজ পার্থক্য", kws: ["আলফা", "বিটা", "আয়োডিন", "নীল", "সেলুলেজ"], tip: "স্টার্চ α-D-গ্লুকোজ (আয়োডিনে গাঢ় নীল) ও সেলুলোজ β-D-গ্লুকোজ (বর্ণহীন, মানুষে সেলুলেজ নেই)—তুলনা করুন।" },
-      { id: "enzyme", title: "এনজাইমের ক্রিয়াকৌশল ও Induced Fit", kws: ["অ্যাকটিভ", "সাবস্ট্রেট", "ফিশার", "কোশল্যান্ড", "সক্রিয়করণ"], tip: "অ্যাকটিভ সাইটে E-S কমপ্লেক্স, Ea হ্রাস ও ফিশার বনাম কোশল্যান্ডের মতবাদ ব্যাখ্যা করুন।" },
-      { id: "chol", title: "কোলেস্টেরল, HDL ও LDL", kws: ["২৭", "প্লাজমামেমব্রেন", "ldl", "hdl", "থ্রম্বোসিস"], tip: "২৭-কার্বন স্টেরল, LDL বেশি হলে করোনারি থ্রম্বোসিস ও মহিলাদের HDL বেশি হওয়ায় কম ঝুঁকি উল্লেখ করুন।" }
+      { id: "auto", title: "অটো-ডিটেক্ট (যেকোনো টপিক স্বয়ংক্রিয়ভাবে শনাক্ত)", kws: [], tip: "যেকোনো টপিকের বাংলা উত্তর লিখুন বা খাতার ছবি দিন—AI নিজেই টপিক শনাক্ত করে নম্বর দেবে।" },
+      { id: "sucrose", title: "সুক্রোজের গঠন ও অবিজারক হওয়ার কারণ", kws: ["আলফা", "বিটা", "ফ্রুক্টোজ", "গ্লাইকোসাইডিক", "পানি", "অবিজারক"], tip: "α-D-গ্লুকোজ (C-1) ও β-D-ফ্রুক্টোজ (C-2), ১ অণু পানি অপসারণ, α-1,2 গ্লাইকোসাইডিক বন্ধন এবং মুক্ত -CHO/>C=O না থাকা—এই মূল কথাগুলো লিখুন।" },
+      { id: "ribose", title: "রাইবোজ ও ডি-অক্সিরাইবোজের পার্থক্য ও গঠন", kws: ["রাইবোজ", "ডি-অক্সিরাইবোজ", "অক্সিজেন", "rna", "dna", "ফারফিউরাল"], tip: "২নং কার্বনে অক্সিজেনের উপস্থিতি/অনুপস্থিতি, সংকেত (C₅H₁₀O₅ বনাম C₅H₁₀O₄), RNA/DNA ও গাঢ় HCl বিক্রিয়া উল্লেখ করুন।" },
+      { id: "glucose-fructose", title: "গ্লুকোজ ও ফ্রুক্টোজের গঠন ও পার্থক্য", kws: ["অ্যালডিহাইড", "কিটোন", "পাইরানোজ", "ফিউরানোজ", "আইসোমার", "সালোকসংশ্লেষণ"], tip: "গ্লুকোজ অ্যালডোহেক্সোজ (পাইরানোজ রিং) এবং ফ্রুক্টোজ কিটোহেক্সোজ (ফিউরানোজ রিং)—কার্যকরী মূলক ও রিং গঠনের পার্থক্য লিখুন।" },
+      { id: "starch-cell", title: "স্টার্চ বনাম সেলুলোজ পার্থক্য", kws: ["আলফা", "বিটা", "অ্যামাইলোজ", "আয়োডিন", "নীল", "সেলুলেজ"], tip: "স্টার্চ α-D-গ্লুকোজ (আয়োডিনে গাঢ় নীল) ও সেলুলোজ β-D-গ্লুকোজ (β-1,4, বর্ণহীন, মানুষে সেলুলেজ নেই)—তুলনা করুন।" },
+      { id: "glycogen", title: "গ্লাইকোজেন (প্রাণিজ স্টার্চ) ও রক্তের গ্লুকোজ নিয়ন্ত্রণ", kws: ["গ্লাইকোজেন", "যকৃত", "পেশি", "আলফা", "ইনসুলিন", "গ্লুকাগন"], tip: "যকৃত ও পেশিতে সঞ্চিত α-D-গ্লুকোজের অধিক শাখান্বিত পলিমার, আয়োডিনে লালচে-বেগুনি বর্ণ এবং ইনসুলিন-গ্লুকাগনের ভূমিকা লিখুন।" },
+      { id: "maltose-cello", title: "ম্যালটোজ ও সেলোবায়োজের গঠন ও তুলনা", kws: ["ম্যালটোজ", "সেলোবায়োজ", "আলফা", "বিটা", "বিজারক", "মল্টেজ"], tip: "ম্যালটোজ (α-1,4, আংশিক বিজারক) এবং সেলোবায়োজ (β-1,4, বিজারক)—উভয়ের মনোমার ও এনজাইম উল্লেখ করুন।" },
+      { id: "peptide", title: "পেপটাইড বন্ধন ও প্রোটিন সংশ্লেষণ", kws: ["অ্যামিনো", "কার্বোক্সিল", "পানি", "পেপটাইড", "পলিপেপটাইড", "৫১"], tip: "-COOH থেকে -OH ও -NH₂ থেকে -H মিলে ১ অণু H₂O অপসারণ, -CO-NH- পেপটাইড বন্ধন এবং কমপক্ষে ৫১টি অ্যামিনো অ্যাসিড উল্লেখ করুন।" },
+      { id: "zwitterion", title: "অ্যামিনো অ্যাসিডের উভধর্মী প্রকৃতি ও জুইটার আয়ন", kws: ["অ্যামিনো", "কার্বোক্সিল", "জুইটার", "ধনাত্মক", "ঋণাত্মক", "উভধর্মী"], tip: "জলীয় দ্রবণে -COOH থেকে H⁺ এসে -NH₂-তে যুক্ত হয়ে -COO⁻ ও -NH₃⁺ দ্বিমেরু আয়ন (জুইটার আয়ন) গঠন করে বলে এটি উভধর্মী ও বাফার।" },
+      { id: "simple-protein", title: "দ্রবণীয়তার ভিত্তিতে ৭ প্রকার সরল প্রোটিন", kws: ["অ্যালবুমিন", "গ্লোবিউলিন", "গ্লুটেলিন", "প্রোলামিন", "হিস্টোন", "প্রোটামিন", "স্ক্লেরোপ্রোটিন"], tip: "৭টি সরল প্রোটিনের নাম, দ্রবণীয়তা (পানি, লবণ, অ্যালকোহল, অ্যাসিড/ক্ষার) এবং ১টি করে উদাহরণ (ওভালবুমিন, অরাইজেনিন, জেইন, কেরাটিন) লিখুন।" },
+      { id: "hemo-interferon", title: "যুগ্ম প্রোটিন: হিমোগ্লোবিন ও ইন্টারফেরন", kws: ["যুগ্ম", "হিমোগ্লোবিন", "হিম", "ইন্টারফেরন", "ভাইরাস", "অক্সিজেন"], tip: "হিমোগ্লোবিন (গ্লোবিন + হিম, O₂ পরিবহন) এবং ইন্টারফেরন (গ্লাইকোপ্রোটিন, ভাইরাস ও ক্যান্সার প্রতিরোধ)—উভয়ের কাজ ব্যাখ্যা করুন।" },
+      { id: "lipid-trigly", title: "লিপিড, ট্রাইগ্লিসারাইড এবং তেল বনাম চর্বি", kws: ["ফ্যাটি", "গ্লিসারল", "এস্টার", "সম্পৃক্ত", "অসম্পৃক্ত", "তরল"], tip: "ফ্যাটি অ্যাসিড + গ্লিসারলের এস্টার, ২০°C-এ তেল তরল (অসম্পৃক্ত) ও চর্বি কঠিন (সম্পৃক্ত) এবং ১ গ্রামে ~৯.৩ kcal শক্তি উল্লেখ করুন।" },
+      { id: "cis-trans", title: "সিস ও ট্রান্স ফ্যাটি অ্যাসিডের তুলনা", kws: ["সিস", "ট্রান্স", "দ্বিবন্ধন", "বাঁকা", "সোজা", "ldl"], tip: "সিস-এ H একই পাশে (বাঁকা, উপকারী) এবং ট্রান্স-এ H বিপরীত পাশে (সোজা, LDL বাড়িয়ে হৃদরোগ ঘটায়) লিখুন।" },
+      { id: "phospholipid", title: "ফসফোলিপিডের গঠন ও কোষঝিল্লিতে ভূমিকা", kws: ["ফসফোলিপিড", "গ্লিসারল", "ফসফেট", "পানিগ্রাহী", "পানিবিদ্বেষী", "কোষঝিল্লি"], tip: "পোলার পানিগ্রাহী মস্তক, ২টি অপোলার পানিবিদ্বেষী লেজ, লেসিথিন/সেফালিন উদাহরণ ও কোষঝিল্লির নির্বাচনী ভেদ্যতা লিখুন।" },
+      { id: "chol", title: "কোলেস্টেরল, HDL ও LDL এবং হৃদরোগ", kws: ["কোলেস্টেরল", "২৭", "প্লাজমামেমব্রেন", "ldl", "hdl", "থ্রম্বোসিস"], tip: "২৭-কার্বন স্টেরল, রক্তে ০.১৫–১.২০%, LDL বেশি হলে করোনারি থ্রম্বোসিস ও মহিলাদের HDL বেশি হওয়ায় কম ঝুঁকি উল্লেখ করুন।" },
+      { id: "enzyme", title: "এনজাইমের ক্রিয়াকৌশল (তালা-চাবি বনাম Induced Fit)", kws: ["অ্যাকটিভ", "সাবস্ট্রেট", "ফিশার", "কোশল্যান্ড", "নমনীয়", "সক্রিয়করণ"], tip: "অ্যাকটিভ সাইটে E-S কমপ্লেক্স, সক্রিয়করণ শক্তি (Ea) হ্রাস, এমিল ফিশারের তালা-চাবি (১৮৯৪) ও কোশল্যান্ডের নমনীয় Induced Fit (১৯৫৮) ব্যাখ্যা করুন।" }
     ];
 
     const getLearned = () => { try { const v = JSON.parse(localStorage.getItem(LEARNED_KEY)); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
     const getStats = () => { try { return JSON.parse(localStorage.getItem(STATS_KEY)) || { qCount: 0, taughtCount: 0 }; } catch (_) { return { qCount: 0, taughtCount: 0 }; } };
-    const updateAiStat = () => { const st = getStats(), ln = getLearned().length; document.getElementById("aiBrainStat").textContent = `বাংলা ব্যাখ্যা • ছবি যাচাই • সেলফ-ট্রেনড (${toBn(st.qCount)} প্রশ্ন, +${toBn(ln)} নোট)`; };
+    const updateAiStat = () => { const st = getStats(), ln = getLearned().length; document.getElementById("aiBrainStat").textContent = `বাংলা OCR + উত্তর যাচাই • সেলফ-ট্রেনড (${toBn(st.qCount)} প্রশ্ন, +${toBn(ln)} নোট)`; };
 
     function askTeacher(query, simple = false) {
-      const q = query.toLowerCase().trim(), tokens = q.split(/[\s,।?!-]+/).filter((t) => t.length > 1);
+      const q = query.toLowerCase().trim(), nq = normBn(q), tokens = q.split(/[\s,।?!-]+/).filter((t) => t.length > 1);
       const st = getStats(); st.qCount++; try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (_) {} updateAiStat();
-      const custom = getLearned().find((it) => (it.kws || []).some((k) => q.includes(k.toLowerCase())) || tokens.some((t) => it.ans.toLowerCase().includes(t)));
+
+      const custom = getLearned().find((it) => (it.kws || []).some((k) => nq.includes(normBn(k))) || tokens.some((t) => normBn(it.ans).includes(normBn(t))));
       if (custom) return { plain: `${custom.title}। ${custom.ans}`, html: `<div class="tutor-card"><h4>${esc(custom.title)} (সেলফ-লার্ন্ড)</h4><p>${esc(custom.ans)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(custom.title + '। ' + custom.ans)})">বাংলায় শুনুন</button></div></div>` };
+
       let best = null, bestSc = 0;
-      for (const item of KB) { let sc = 0; for (const k of item.kw) { const kl = k.toLowerCase(); if (q.includes(kl)) sc += 3; else if (tokens.some((t) => kl.includes(t) || t.includes(kl))) sc += 1; } if (sc > bestSc) { bestSc = sc; best = item; } }
+      for (const item of KB) {
+        let sc = 0;
+        for (const k of item.kw) { const kl = normBn(k); if (nq.includes(kl)) sc += 3; else if (tokens.some((t) => kl.includes(normBn(t)) || normBn(t).includes(kl))) sc += 1; }
+        if (sc > bestSc) { bestSc = sc; best = item; }
+      }
       if (best && bestSc >= 2) {
         if (simple) return { plain: `${best.title}। ${best.s2}`, html: `<div class="tutor-card"><h4>সহজ ভাষায়: ${esc(best.title)}</h4><p>${esc(best.s2)}</p><p><strong>সূত্র:</strong> ${esc(best.s3)}</p></div>` };
         return { plain: `${best.title}। ${best.s1} ${best.s2}`, html: `<div class="tutor-card"><h4>${esc(best.title)}</h4><p><strong>১. মূল তথ্য:</strong> ${esc(best.s1)}</p><p><strong>২. ব্যাখ্যা:</strong> ${esc(best.s2)}</p><p><strong>৩. বিশেষ:</strong> ${esc(best.s3)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(best.title + '। ' + best.s1 + ' ' + best.s2)})">বাংলায় শুনুন</button><button type="button" class="mini-act simple-btn" data-q="${esc(query)}">আরও সহজ করে বলো</button></div></div>` };
       }
-      const sqHit = SQ_BANK.find((s) => tokens.some((t) => s.q.toLowerCase().includes(t) || s.ans.toLowerCase().includes(t)));
-      if (sqHit) return { plain: `${sqHit.q}। উত্তর: ${sqHit.ans}`, html: `<div class="tutor-card"><h4>${esc(sqHit.q)}</h4><p>${esc(sqHit.ans)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(sqHit.q + '। উত্তর: ' + sqHit.ans)})">বাংলায় শুনুন</button></div></div>` };
-      const mcqHit = MCQ_BANK.find((m) => tokens.some((t) => m[1].toLowerCase().includes(t) || m[4].toLowerCase().includes(t)));
-      if (mcqHit) return { plain: `${mcqHit[1]}। সঠিক উত্তর: ${mcqHit[2][mcqHit[3]]}। ${mcqHit[4]}`, html: `<div class="tutor-card"><h4>${esc(mcqHit[1])}</h4><p><strong>সঠিক উত্তর:</strong> ${esc(mcqHit[2][mcqHit[3]])}</p><p>${esc(mcqHit[4])}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(mcqHit[1] + '। সঠিক উত্তর: ' + mcqHit[2][mcqHit[3]] + '। ' + mcqHit[4])})">বাংলায় শুনুন</button></div></div>` };
-      return { plain: "কোষ রসায়নের নির্দিষ্ট টপিক লিখে জিজ্ঞাসা করুন।", html: `<div class="tutor-card"><h4>আরেকটু নির্দিষ্ট করুন</h4><p>রাইবোজ, গ্লুকোজ, সুক্রোজ, স্টার্চ/সেলুলোজ, অ্যামিনো অ্যাসিড, কোলেস্টেরল বা এনজাইম সম্পর্কে যেকোনো প্রশ্ন করুন।</p></div>` };
+
+      const sqHit = SQ_BANK.find((s) => tokens.some((t) => normBn(s.q).includes(normBn(t)) || normBn(s.ans).includes(normBn(t))));
+      if (sqHit) return { plain: `${sqHit.q}। উত্তর: ${sqHit.ans}`, html: `<div class="tutor-card"><h4>[SQ] ${esc(sqHit.q)}</h4><p>${esc(sqHit.ans)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(sqHit.q + '। উত্তর: ' + sqHit.ans)})">বাংলায় শুনুন</button></div></div>` };
+
+      const cqHit = CQ_BANK.find((c) => tokens.some((t) => normBn(c.stem + c.q.g + c.q.gh).includes(normBn(t))));
+      if (cqHit) return { plain: `${cqHit.q.g}। উত্তর: ${cqHit.ans.g}`, html: `<div class="tutor-card"><h4>[CQ #${toBn(cqHit.id)}] ${esc(cqHit.q.g)}</h4><p>${esc(cqHit.ans.g)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(cqHit.q.g + '। উত্তর: ' + cqHit.ans.g)})">বাংলায় শুনুন</button></div></div>` };
+
+      const mcqHit = MCQ_BANK.find((m) => tokens.some((t) => normBn(m[1]).includes(normBn(t)) || normBn(m[4]).includes(normBn(t))));
+      if (mcqHit) return { plain: `${mcqHit[1]}। সঠিক উত্তর: ${mcqHit[2][mcqHit[3]]}। ${mcqHit[4]}`, html: `<div class="tutor-card"><h4>[MCQ] ${esc(mcqHit[1])}</h4><p><strong>সঠিক উত্তর:</strong> ${esc(mcqHit[2][mcqHit[3]])}</p><p>${esc(mcqHit[4])}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(mcqHit[1] + '। সঠিক উত্তর: ' + mcqHit[2][mcqHit[3]] + '। ' + mcqHit[4])})">বাংলায় শুনুন</button></div></div>` };
+
+      return { plain: "কোষ রসায়নের নির্দিষ্ট টপিক লিখে জিজ্ঞাসা করুন।", html: `<div class="tutor-card"><h4>আরেকটু নির্দিষ্ট করুন</h4><p>রাইবোজ, গ্লুকোজ, সুক্রোজ, স্টার্চ/সেলুলোজ, অ্যামিনো অ্যাসিড, প্রোটিন, কোলেস্টেরল বা এনজাইম সম্পর্কে যেকোনো প্রশ্ন করুন।</p></div>` };
     }
 
     function compressPhoto(file) {
@@ -1055,39 +1099,175 @@
         rd.onload = () => {
           const im = new Image(); im.onerror = () => rej(new Error("ছবি লোড হয়নি"));
           im.onload = () => {
-            let { width: w, height: h } = im; if (w > 960 || h > 960) { const r = Math.min(960 / w, 960 / h); w = Math.round(w * r); h = Math.round(h * r); }
-            const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, 0, 0, w, h);
-            const url = cv.toDataURL("image/jpeg", 0.76); res({ url, w, h, kb: Math.round((url.length * 0.75) / 1024) });
+            let { width: w, height: h } = im;
+            if (w > 1280 || h > 1280) { const r = Math.min(1280 / w, 1280 / h); w = Math.round(w * r); h = Math.round(h * r); }
+            const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+            const ctx = cv.getContext("2d");
+            ctx.drawImage(im, 0, 0, w, h);
+            const url = cv.toDataURL("image/jpeg", 0.84);
+            res({ url, w, h, kb: Math.round((url.length * 0.75) / 1024) });
           }; im.src = rd.result;
         }; rd.readAsDataURL(file);
       });
     }
 
+    // খাতার ছবির কন্ট্রাস্ট বাড়িয়ে বাংলা OCR-এর উপযোগী করা
+    function preprocessForOCR(imgDataUrl) {
+      return new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => {
+          const cv = document.createElement("canvas");
+          cv.width = im.width; cv.height = im.height;
+          const ctx = cv.getContext("2d");
+          ctx.drawImage(im, 0, 0);
+          const imgData = ctx.getImageData(0, 0, cv.width, cv.height);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const boosted = Math.max(0, Math.min(255, (gray - 128) * 1.45 + 128));
+            d[i] = d[i + 1] = d[i + 2] = boosted;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          resolve(cv.toDataURL("image/png"));
+        };
+        im.onerror = () => resolve(imgDataUrl);
+        im.src = imgDataUrl;
+      });
+    }
+
+    let tesseractPromise = null;
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractPromise) return tesseractPromise;
+      tesseractPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        s.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR লাইব্রেরি লোড হয়নি"));
+        s.onerror = () => reject(new Error("ইন্টারনেট সংযোগ না থাকায় বাংলা OCR লোড হয়নি।"));
+        document.head.appendChild(s);
+      });
+      return tesseractPromise;
+    }
+
+    async function runBanglaOCR(imgDataUrl) {
+      const statusBox = document.getElementById("ocrStatusBox");
+      if (statusBox) { statusBox.classList.remove("hidden"); statusBox.textContent = "বাংলা হাতের লেখা স্ক্যানার চালু হচ্ছে..."; }
+      try {
+        const Tess = await loadTesseract();
+        const enhanced = await preprocessForOCR(imgDataUrl);
+        const worker = await Tess.createWorker("ben+eng", 1, {
+          logger: (m) => {
+            if (statusBox && m.status === "recognizing text") {
+              statusBox.textContent = `বাংলা হাতের লেখা পড়া হচ্ছে... ${toBn(Math.round((m.progress || 0) * 100))}%`;
+            } else if (statusBox && m.status) {
+              statusBox.textContent = "বাংলা ভাষা মডেল প্রস্তুত হচ্ছে...";
+            }
+          }
+        });
+        const { data } = await worker.recognize(enhanced);
+        await worker.terminate();
+        const extracted = (data?.text || "").replace(/\s+\n/g, "\n").trim();
+        if (statusBox) {
+          statusBox.textContent = extracted
+            ? "✓ বাংলা হাতের লেখা সফলভাবে পড়া হয়েছে! নিচে প্রয়োজনে এডিট করে যাচাই করুন।"
+            : "হাতের লেখা অস্পষ্ট—অনুগ্রহ করে আলোতে পরিষ্কার ছবি তুলুন অথবা নিচে উত্তর লিখুন।";
+        }
+        return extracted;
+      } catch (err) {
+        if (statusBox) statusBox.textContent = "অফলাইন মোড: ছবি থেকে অটো-OCR-এর জন্য ইন্টারনেট প্রয়োজন, অথবা সরাসরি নিচে উত্তর লিখুন।";
+        return "";
+      }
+    }
+
+    function detectBestRubric(text) {
+      const nt = normBn(text);
+      let best = RUBRICS[1], bestHits = -1;
+      for (const r of RUBRICS) {
+        if (r.id === "auto") continue;
+        const hits = r.kws.filter((k) => nt.includes(normBn(k))).length;
+        if (hits > bestHits) { bestHits = hits; best = r; }
+      }
+      return best;
+    }
+
     async function runVerify() {
-      const rub = RUBRICS.find((r) => r.id === document.getElementById("verifyTopicSelect").value) || RUBRICS[0];
-      const txt = (document.getElementById("studentWrittenText").value || "").trim();
+      const selId = document.getElementById("verifyTopicSelect").value;
+      const txtEl = document.getElementById("studentWrittenText");
+      let txt = (txtEl.value || "").trim();
       const imgUrl = document.getElementById("photoPreviewImg").src || "";
       const hasImg = !document.getElementById("photoPreviewWrap").classList.contains("hidden") && Boolean(imgUrl);
       const apiKey = localStorage.getItem(VISION_KEY) || "", resBox = document.getElementById("verifyResult");
+
+      // ১. ওনারের লাইভ ভিশন API Key থাকলে সরাসরি Gemini 2.5 Flash দিয়ে হাতের লেখা ও চিত্র বিশ্লেষণ
       if (apiKey && hasImg) {
-        resBox.innerHTML = `<div class="verify-report">ছবি বিশ্লেষণ করা হচ্ছে...</div>`;
+        const chosenRub = RUBRICS.find((r) => r.id === selId) || RUBRICS[0];
+        resBox.innerHTML = `<div class="verify-report"><strong>লাইভ ভিশন AI</strong> আপনার বাংলা হাতের লেখা ও চিত্র বিশ্লেষণ করছে...</div>`;
         try {
           const b64 = imgUrl.split(",")[1], mime = imgUrl.split(";")[0].replace("data:", "");
+          const examinerPrompt = `তুমি বাংলাদেশের একজন অভিজ্ঞ HSC জীববিজ্ঞান ১ম পত্রের (অধ্যায় ৩: কোষ রসায়ন, ড. মোহাম্মদ আবুল হাসান) বোর্ড পরীক্ষক। শিক্ষার্থীর আপলোড করা খাতার বাংলা হাতের লেখা ও আঁকা চিত্র (যদি থাকে) মনোযোগ দিয়ে পড়ে নিচের ফরম্যাটে নির্ভুল বাংলায় মূল্যায়ন করো:
+১. পাঠিত লেখা (খাতায় যা লেখা আছে তার সংক্ষিপ্ত সারসংক্ষেপ)
+২. সম্ভাব্য বোর্ড নম্বর (৪ নম্বরের মধ্যে)
+৩. সঠিক অংশসমূহ
+৪. ভুল বা বাদ পড়া গুরুত্বপূর্ণ তথ্য (বানান/তথ্যগত ভুল থাকলে উল্লেখ করো)
+৫. পূর্ণ নম্বর পাওয়ার জন্য আদর্শ বোর্ড উত্তর পরামর্শ
+নির্বাচিত টপিক: ${chosenRub.title}${txt ? "\nশিক্ষার্থীর অতিরিক্ত লেখা: " + txt : ""}`;
+
           const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: `HSC বায়োলজি অধ্যায় ৩ (${rub.title}) উত্তরপত্র বাংলায় যাচাই করো।` }, { inline_data: { mime_type: mime, data: b64 } }] }] })
+            body: JSON.stringify({ contents: [{ parts: [{ text: examinerPrompt }, { inline_data: { mime_type: mime, data: b64 } }] }] })
           });
           const j = await resp.json(), out = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (out) { resBox.innerHTML = `<div class="verify-report"><h4>লাইভ ভিশন রিপোর্ট</h4><p>${esc(out).replace(/\n/g, "<br/>")}</p></div>`; return; }
+          if (out) {
+            resBox.innerHTML = `<div class="verify-report"><h4>লাইভ ভিশন বোর্ড পরীক্ষক রিপোর্ট</h4><p>${esc(out).replace(/\n/g, "<br/>")}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(out)})">বাংলায় শুনুন</button></div></div>`;
+            return;
+          }
         } catch (_) {}
       }
+
+      // ২. API Key না থাকলে বিল্ট-ইন বাংলা OCR দিয়ে খাতার হাতের লেখা পড়া
+      if (hasImg && !txt) {
+        resBox.innerHTML = `<div class="verify-report">খাতার বাংলা হাতের লেখা স্ক্যান করা হচ্ছে...</div>`;
+        const ocrText = await runBanglaOCR(imgUrl);
+        if (ocrText) {
+          txt = ocrText;
+          txtEl.value = ocrText;
+        }
+      }
+
+      const rub = selId === "auto" ? (txt ? detectBestRubric(txt) : RUBRICS[1]) : (RUBRICS.find((r) => r.id === selId) || RUBRICS[1]);
+
       if (!txt && hasImg) {
-        resBox.innerHTML = `<div class="verify-report"><h4>স্ব-যাচাই রুব্রিক: ${esc(rub.title)}</h4><p style="color:var(--accent-cyan);font-size:0.84rem;">অফলাইন মোডে ছবির সাথে নিচের মূল পয়েন্টগুলো মিলিয়ে দেখুন:</p><div class="v-trap"><strong>মূল পয়েন্ট:</strong> ${esc(rub.kws.join(" • "))}</div><div class="v-model"><strong>পরামর্শ:</strong> ${esc(rub.tip)}</div></div>`;
+        resBox.innerHTML = `<div class="verify-report"><h4>স্ব-যাচাই রুব্রিক: ${esc(rub.title)}</h4><p style="color:var(--accent-cyan);font-size:0.84rem;">হাতের লেখা অস্পষ্ট হওয়ায় অটো-রিড করা যায়নি। নিচের মূল পয়েন্টগুলোর সাথে আপনার খাতা মিলিয়ে দেখুন:</p><div class="v-trap"><strong>মূল পয়েন্ট:</strong> ${esc(rub.kws.join(" • "))}</div><div class="v-model"><strong>পরামর্শ:</strong> ${esc(rub.tip)}</div></div>`;
         return;
       }
-      if (!txt) { resBox.innerHTML = `<div class="verify-report" style="color:var(--accent-rose);">উত্তর লিখুন অথবা ছবি আপলোড করুন।</div>`; return; }
-      const low = txt.toLowerCase(), found = rub.kws.filter((k) => low.includes(k.toLowerCase())), miss = rub.kws.filter((k) => !low.includes(k.toLowerCase()));
-      resBox.innerHTML = `<div class="verify-report"><h4>রুব্রিক স্কোর (${toBn(Math.round((found.length / rub.kws.length) * 4))} / ৪)</h4>${found.length ? `<div class="v-ok"><strong>সঠিক:</strong> ${esc(found.join(", "))}</div>` : ""}${miss.length ? `<div class="v-miss"><strong>বাদ পড়েছে:</strong> ${esc(miss.join(", "))}</div>` : ""}<div class="v-model"><strong>সঠিক উত্তর নির্দেশনা:</strong> ${esc(rub.tip)}</div></div>`;
+      if (!txt) {
+        resBox.innerHTML = `<div class="verify-report" style="color:var(--accent-rose);">উত্তর লিখুন অথবা খাতার পরিষ্কার ছবি আপলোড করুন।</div>`;
+        return;
+      }
+
+      const nt = normBn(txt);
+      const found = rub.kws.filter((k) => nt.includes(normBn(k)));
+      const miss = rub.kws.filter((k) => !nt.includes(normBn(k)));
+      const ratio = rub.kws.length ? found.length / rub.kws.length : 0;
+      const score = Math.round(ratio * 4);
+      const pct = Math.round(ratio * 100);
+      const gradeMsg = score === 4 ? "অসাধারণ! বোর্ড স্ট্যান্ডার্ড পূর্ণ উত্তর।" : score === 3 ? "খুব ভালো! সামান্য কিছু মূল পয়েন্ট যোগ করলে পূর্ণ নম্বর পাবেন।" : score === 2 ? "মোটামুটি ভালো, আরও কয়েকটি মূল বৈজ্ঞানিক শব্দ যোগ করুন।" : "আরও অনুশীলন প্রয়োজন—নিচের আদর্শ নির্দেশনা অনুসরণ করুন।";
+
+      const voiceSummary = `টপিক: ${rub.title}। আপনার স্কোর ৪ এর মধ্যে ${toBn(score)}। ${gradeMsg} পরামর্শ: ${rub.tip}`;
+      resBox.innerHTML = `
+        <div class="verify-report">
+          <h4>বোর্ড রুব্রিক মূল্যায়ন: ${esc(rub.title)}</h4>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;">
+            <span><strong>সম্ভাব্য নম্বর: ${toBn(score)} / ৪</strong></span>
+            <span style="color:var(--accent-cyan);">${toBn(pct)}% মূল পয়েন্ট মিলেছে</span>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%"></div></div>
+          <p style="margin:4px 0 8px;color:#fde68a;font-size:0.86rem;">${esc(gradeMsg)}</p>
+          ${found.length ? `<div class="v-ok"><strong>✓ সঠিক মূল পয়েন্ট:</strong> ${esc(found.join(", "))}</div>` : ""}
+          ${miss.length ? `<div class="v-miss"><strong>✕ বাদ পড়েছে:</strong> ${esc(miss.join(", "))}</div>` : ""}
+          <div class="v-model"><strong>আদর্শ বোর্ড উত্তর নির্দেশনা:</strong> ${esc(rub.tip)}</div>
+          <div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(voiceSummary)})">বাংলায় ফলাফল শুনুন</button></div>
+        </div>`;
     }
 
     // ৬. ইনিশিয়ালাইজেশন
@@ -1257,8 +1437,21 @@
       document.getElementById("verifyTopicSelect").innerHTML = RUBRICS.map((r) => `<option value="${r.id}">${esc(r.title)}</option>`).join("");
       document.getElementById("answerPhotoInput").addEventListener("change", async (e) => {
         const file = e.target.files?.[0]; if (!file) return;
-        try { const cmp = await compressPhoto(file); document.getElementById("photoPreviewImg").src = cmp.url; document.getElementById("photoMetaLine").textContent = `অপ্টিমাইজড সাইজ: ${toBn(cmp.w)}×${toBn(cmp.h)} px (~${toBn(cmp.kb)} KB)`; document.getElementById("photoPreviewWrap").classList.remove("hidden"); }
-        catch (err) { document.getElementById("verifyResult").innerHTML = `<div class="verify-report" style="color:var(--accent-rose);">${esc(err.message)}</div>`; }
+        try {
+          const cmp = await compressPhoto(file);
+          document.getElementById("photoPreviewImg").src = cmp.url;
+          document.getElementById("photoMetaLine").textContent = `অপ্টিমাইজড সাইজ: ${toBn(cmp.w)}×${toBn(cmp.h)} px (~${toBn(cmp.kb)} KB)`;
+          document.getElementById("photoPreviewWrap").classList.remove("hidden");
+          const statusBox = document.getElementById("ocrStatusBox");
+          if (statusBox) {
+            statusBox.classList.remove("hidden");
+            statusBox.textContent = localStorage.getItem(VISION_KEY)
+              ? "✓ ছবি প্রস্তুত! লাইভ ভিশন AI দিয়ে যাচাই করতে নিচের বাটনে ক্লিক করুন।"
+              : "✓ ছবি প্রস্তুত! বাংলা হাতের লেখা স্ক্যান ও যাচাই করতে নিচের বাটনে ক্লিক করুন।";
+          }
+        } catch (err) {
+          document.getElementById("verifyResult").innerHTML = `<div class="verify-report" style="color:var(--accent-rose);">${esc(err.message)}</div>`;
+        }
       });
       document.getElementById("runVerifyBtn").addEventListener("click", runVerify);
 
