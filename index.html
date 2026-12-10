@@ -140,6 +140,7 @@
     .topic-heading { font-weight: 700; font-size: 0.98rem; color: var(--accent-amber); }
     .page-watermark { margin-left: 10px; padding: 3px 10px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); }
     .voice-warn { margin: 12px 24px 0; padding: 10px 14px; border-radius: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-size: 0.86rem; }
+    .file-diag-warn { margin: 12px 24px 0; padding: 12px 16px; border-radius: 12px; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5); color: #fecdd3; font-size: 0.88rem; }
 
     /* স্লাইড ও বোর্ড ব্যাজ */
     .slide-viewport { flex: 1; width: 100%; max-width: 1220px; margin: 0 auto; padding: 24px 26px 46px; perspective: 1600px; }
@@ -219,9 +220,11 @@
     .tag-pill { padding: 2px 9px; border-radius: 999px; background: rgba(34, 211, 238, 0.12); color: var(--accent-cyan); font-weight: 700; }
     .bm-btn { padding: 3px 9px; font-size: 0.78rem; }
     .bm-btn.saved { background: rgba(245, 158, 11, 0.22); border-color: var(--accent-amber); color: var(--accent-amber); }
-    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--accent-amber); }
+    .qa-card summary, .cq-ans-details summary { cursor: pointer; font-weight: 700; color: var(--accent-amber); }
     .qa-ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(16, 185, 129, 0.28); }
     .cq-stem { background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.22); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .cq-q-list { margin-bottom: 10px; }
+    .cq-q-line { margin: 4px 0; }
     .cq-part { margin: 8px 0; padding-left: 10px; border-left: 2px solid rgba(34, 211, 238, 0.35); }
 
     .mcq-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; margin-top: 10px; }
@@ -278,6 +281,9 @@
       .sidebar.open { left: 0; }
       .lab-stage-3d { grid-template-columns: 1fr; }
       .slide-viewport { padding: 14px 12px 42px; }
+    }
+    @media (max-width: 768px) {
+      .topbar { position: static; }
     }
     @media (max-width: 540px) {
       .topbar { padding: 8px 12px; gap: 6px; }
@@ -403,6 +409,7 @@
         </div>
       </header>
 
+      <div id="fileDiagBanner" class="file-diag-warn hidden"></div>
       <div id="voiceWarningBanner" class="voice-warn hidden"></div>
 
       <article id="slideViewport" class="slide-viewport"></article>
@@ -505,27 +512,55 @@
     const CQ_BANK = Array.isArray(window.ERC_CQ_BANK) ? window.ERC_CQ_BANK : [];
     const MCQ_BANK = Array.isArray(window.ERC_MCQ_BANK) ? window.ERC_MCQ_BANK : [];
 
+    // ফাইল লোড ডায়াগনস্টিক চেক (যদি কোনো JS ফাইলের নাম ভুল থাকে বা অনুপস্থিত থাকে)
+    const missingFiles = [];
+    if (!BASE_CHAPTERS.length) missingFiles.push("data-chapters.js");
+    if (!window.ERC_LABS || !window.ERC_DIAGRAMS) missingFiles.push("labs-and-diagrams.js");
+    if (!SQ_BANK.length) missingFiles.push("data-sq.js");
+    if (!CQ_BANK.length) missingFiles.push("data-cq.js");
+    if (!MCQ_BANK.length) missingFiles.push("data-mcq.js");
+    if (missingFiles.length) {
+      const diagEl = document.getElementById("fileDiagBanner");
+      if (diagEl) {
+        diagEl.innerHTML = `<strong>⚠️ ফাইল লোড সতর্কতা:</strong> নিচের ফাইলগুলো লোড হয়নি: <code>${missingFiles.join(", ")}</code>। নিশ্চিত করুন ফাইলগুলো <code>index.html</code>-এর একই ফোল্ডারে ঠিক এই নামেই আছে (নামের শেষে <code>_2</code> বা <code>(1)</code> থাকলে রিনেম করুন)।`;
+        diagEl.classList.remove("hidden");
+      }
+    }
+
     const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
     const CHAPTERS = [
       ...BASE_CHAPTERS,
       { id: "c13", idType: "sq", title: "১৩. বোর্ড ক ও খ প্রশ্নব্যাংক (SQ)", boards: ["সকল বোর্ড '১৫–'১৯"], badge: `${toBn(SQ_BANK.length)}টি প্রশ্ন`, svg: "", lab: "", html: "" },
-      { id: "c14", idType: "cq", title: "১৪. পূর্ণাঙ্গ বোর্ড সৃজনশীল (CQ)", boards: ["সকল বোর্ড '১৫–'১৯"], badge: `${toBn(CQ_BANK.length)}টি CQ`, svg: "", lab: "", html: "" },
+      { id: "c14", idType: "cq", title: "১৪. পূর্ণাঙ্গ বোর্ড সৃজনশীল (CQ)", boards: ["সকল বোর্ড • উদ্ভাস মাস্টার ক্লাস"], badge: `${toBn(CQ_BANK.length)}টি CQ`, svg: "", lab: "", html: "" },
       { id: "c15", idType: "mcq_med", title: "১৫. মেডিকেল ভর্তি মডেল টেস্ট", boards: ["মেডিকেল নিয়ম"], badge: "৩০ প্রশ্ন • ২০ মিনিট • -০.২৫", svg: "", lab: "", html: "" },
       { id: "c16", idType: "mcq_board", title: "১৬. এইচএসসি বোর্ড মডেল টেস্ট", boards: ["বোর্ড নিয়ম"], badge: "২৫ প্রশ্ন • ২৫ মিনিট • ০ নেগেটিভ", svg: "", lab: "", html: "" },
       { id: "c17", idType: "mcq_bank", title: "১৭. সম্পূর্ণ MCQ ব্যাংক ও ভুল রিভিশন", boards: ["বোর্ড ও মেডিকেল"], badge: `${toBn(MCQ_BANK.length)}টি MCQ`, svg: "", lab: "", html: "" },
       { id: "c18", idType: "bookmarks", title: "১৮. বুকমার্ক রিভিশন লিস্ট", boards: ["সংরক্ষিত"], badge: "দ্রুত রিভিশন", svg: "", lab: "", html: "" }
     ];
 
-    // ১. পাসওয়ার্ড সিস্টেম (প্রতিবার খোলার সময় পাসওয়ার্ড বাধ্যতামূলক)
-    const DEFAULT_PASS = "ERC2026", DEFAULT_PIN = "ERC-ADMIN-99";
-    const CFG_KEY = "erc_yan_ch3_pass_cfg_v5", READ_KEY = "erc_yan_ch3_read_v5", LEARNED_KEY = "erc_yan_ch3_learned_v5", STATS_KEY = "erc_yan_ch3_stats_v5", VISION_KEY = "erc_yan_ch3_vision_key_v5";
+    // ১. পাসওয়ার্ড ও হ্যাশড ওনার পিন সিস্টেম
+    function hashPin(str) {
+      let h1 = 0x811c9dc5, h2 = 5381;
+      const s = String(str || "");
+      for (let i = 0; i < s.length; i++) {
+        const c = s.charCodeAt(i);
+        h1 ^= c;
+        h1 = Math.imul(h1, 0x01000193) >>> 0;
+        h2 = (((h2 << 5) + h2) + c) >>> 0;
+      }
+      return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+    }
+
+    const DEFAULT_PASS = "ERC2026";
+    const DEFAULT_PIN_HASH = "bb156a9ef2b1c974";
+    const CFG_KEY = "erc_yan_ch3_pass_cfg_v6", READ_KEY = "erc_yan_ch3_read_v5", LEARNED_KEY = "erc_yan_ch3_learned_v5", STATS_KEY = "erc_yan_ch3_stats_v5", VISION_KEY = "erc_yan_ch3_vision_key_v5", UI_PREF_KEY = "erc_yan_ch3_uipref_v1";
 
     let isUnlocked = false;
     let appCfg = {
       studentPass: DEFAULT_PASS,
-      ownerPin: DEFAULT_PIN,
+      ownerPinHash: DEFAULT_PIN_HASH,
       notice: "অধ্যয়ন শুরু করতে অনুমোদিত স্টুডেন্ট পাসওয়ার্ড দিন।",
       frozen: false
     };
@@ -537,7 +572,7 @@
           const parsed = JSON.parse(raw);
           appCfg = {
             studentPass: String(parsed.studentPass || DEFAULT_PASS),
-            ownerPin: String(parsed.ownerPin || DEFAULT_PIN),
+            ownerPinHash: String(parsed.ownerPinHash || (parsed.ownerPin ? hashPin(parsed.ownerPin) : DEFAULT_PIN_HASH)),
             notice: String(parsed.notice || "অধ্যয়ন শুরু করতে অনুমোদিত স্টুডেন্ট পাসওয়ার্ড দিন।"),
             frozen: Boolean(parsed.frozen)
           };
@@ -589,9 +624,13 @@
       }
       if (val === appCfg.studentPass) {
         isUnlocked = true;
+        curIdx = 0;
         errEl.textContent = "";
         inp.value = "";
         syncLockScreen();
+        const sb = document.getElementById("sidebar");
+        if (sb) sb.scrollTop = 0;
+        window.scrollTo(0, 0);
       } else {
         isUnlocked = false;
         errEl.textContent = "ভুল পাসওয়ার্ড! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।";
@@ -727,17 +766,19 @@
 
     // ৪. ডুয়াল মডেল টেস্ট, পেজিনেশন ও বুকমার্ক
     const EXAM_KEYS = { medSeen: "erc_med_seen_v5", brdSeen: "erc_brd_seen_v5", wrong: "erc_wrong_v5", bm: "erc_bm_v5" };
-    let curIdx = 0, readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
-    let examTimer = null, examState = null, examReport = null;
-    let sqCat = "সব", sqPage = 1, cqCat = "সব", cqPage = 1, mcqCat = "সব", mcqPage = 1, mcqMode = "all";
-
-    const getArr = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (_) { return []; } };
+    const getArr = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
     const setArr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+
+    let curIdx = 0, readSet = new Set(getArr(READ_KEY));
+    let examTimer = null, examState = null, examReport = null;
+    let sqCat = "সব", sqPage = 1, cqCat = "সব", cqPage = 1, cqExpandAll = false, mcqCat = "সব", mcqPage = 1, mcqMode = "all";
+
     const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
     const fmtClock = (sec) => { const s = Math.max(0, sec); return `${toBn(String(Math.floor(s / 60)).padStart(2, "0"))}:${toBn(String(s % 60).padStart(2, "0"))}`; };
     const stopExamTimer = () => { if (examTimer) { clearInterval(examTimer); examTimer = null; } };
 
     function drawUnique(count, poolKey) {
+      if (!MCQ_BANK.length) return [];
       const n = Math.min(count, MCQ_BANK.length);
       let seen = getArr(poolKey).filter((i) => i >= 0 && i < MCQ_BANK.length);
       const all = Array.from({ length: MCQ_BANK.length }, (_, i) => i), unseen = all.filter((i) => !seen.includes(i));
@@ -749,6 +790,10 @@
     }
 
     function beginExam(modeType) {
+      if (!MCQ_BANK.length) {
+        alert("MCQ ডেটা ফাইল (data-mcq.js) লোড হয়নি। অনুগ্রহ করে ফাইলটির নাম ও অবস্থান যাচাই করুন।");
+        return;
+      }
       stopExamTimer(); examReport = null;
       const isMed = modeType === "medical";
       const cfg = isMed ? { type: "medical", title: "মেডিকেল ভর্তি মডেল টেস্ট (অফিশিয়াল নিয়ম)", qCount: 30, sec: 20 * 60, neg: 0.25, pool: EXAM_KEYS.medSeen }
@@ -768,16 +813,16 @@
     function finishExam() {
       if (!examState) return;
       stopExamTimer(); examState.done = true;
-      let ok = 0, bad = 0, skip = 0; const wrongArr = getArr(EXAM_KEYS.wrong);
+      let ok = 0, bad = 0, skip = 0; let wrongArr = getArr(EXAM_KEYS.wrong);
       examState.items.forEach((it, sIdx) => {
         const rightIdx = it.row[3], pick = examState.ans[sIdx];
         if (pick === undefined) skip++;
-        else if (pick === rightIdx) { ok++; setArr(EXAM_KEYS.wrong, wrongArr.filter((x) => x !== it.id)); }
+        else if (pick === rightIdx) { ok++; wrongArr = wrongArr.filter((x) => x !== it.id); }
         else { bad++; if (!wrongArr.includes(it.id)) wrongArr.push(it.id); }
       });
       setArr(EXAM_KEYS.wrong, wrongArr);
       const pen = Number((bad * examState.neg).toFixed(2)), score = Number((ok - pen).toFixed(2));
-      const att = ok + bad, acc = att > 0 ? Math.round((ok / att) * 100) : 0, pct = Math.max(0, Math.round((score / examState.items.length) * 100));
+      const att = ok + bad, acc = att > 0 ? Math.round((ok / att) * 100) : 0, pct = examState.items.length ? Math.max(0, Math.round((score / examState.items.length) * 100)) : 0;
       examReport = {
         type: examState.type, title: examState.title, total: examState.items.length, ok, bad, skip, pen, score, acc, pct,
         summary: examState.type === "medical" ? `নেট স্কোর: ${toBn(score)} / ${toBn(examState.items.length)} (ভুল প্রতি -০.২৫)` : `বোর্ড গ্রেড: ${gradeLabel(pct)} (${toBn(pct)}%)`
@@ -791,7 +836,7 @@
     function renderCurrentSlide() {
       stopExamTimer(); ERC_VOICE.stop(); window.ERC_LABS?.cleanupAll?.();
       const ch = CHAPTERS[curIdx];
-      readSet.add(ch.id); try { localStorage.setItem(READ_KEY, JSON.stringify([...readSet])); } catch (_) {}
+      readSet.add(ch.id); setArr(READ_KEY, [...readSet]);
       const pct = Math.round((readSet.size / CHAPTERS.length) * 100);
       document.getElementById("readPctText").textContent = `${toBn(pct)}%`;
       document.getElementById("readProgressBar").style.width = `${pct}%`;
@@ -817,22 +862,36 @@
       if (ch.idType === "cq") {
         const cats = ["সব", "কার্বোহাইড্রেট", "প্রোটিন", "লিপিড", "এনজাইম"];
         const list = cqCat === "সব" ? CQ_BANK : CQ_BANK.filter((x) => x.cat === cqCat);
-        const totalP = Math.max(1, Math.ceil(list.length / 20)); cqPage = Math.min(cqPage, totalP);
-        const slice = list.slice((cqPage - 1) * 20, cqPage * 20);
+        const totalP = Math.max(1, Math.ceil(list.length / 10)); cqPage = Math.min(cqPage, totalP);
+        const slice = list.slice((cqPage - 1) * 10, cqPage * 10);
         bodyHtml = `
-          <div class="filter-bar">${cats.map((c) => `<button type="button" class="cq-f ${cqCat === c ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}</div>
+          <div class="filter-bar">
+            ${cats.map((c) => `<button type="button" class="cq-f ${cqCat === c ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}
+            <button type="button" id="cqToggleAllBtn">${cqExpandAll ? "সব উত্তর লুকান" : "সব উত্তর দেখুন"}</button>
+          </div>
           ${slice.map((item) => `
             <article class="cq-card">
               <div class="card-top-meta"><span class="tag-pill">CQ #${toBn(item.id)} • ${esc(item.board)}</span><button type="button" class="mini-act bm-btn ${hasBm("cq", item.id) ? "saved" : ""}" data-bm="cq:${item.id}">${hasBm("cq", item.id) ? "★ বুকমার্কড" : "☆ বুকমার্ক"}</button></div>
               <div class="cq-stem"><strong>উদ্দীপক:</strong> ${esc(item.stem)}</div>
               ${item.diagramId ? (window.ERC_DIAGRAMS?.get(item.diagramId) || "") : ""}
-              <div class="cq-part"><strong>ক.</strong> ${esc(item.q.k)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.k)}</span></div>
-              <div class="cq-part"><strong>খ.</strong> ${esc(item.q.kh)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.kh)}</span></div>
-              <div class="cq-part"><strong>গ.</strong> ${esc(item.q.g)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.g)}</span></div>
-              <div class="cq-part"><strong>ঘ.</strong> ${esc(item.q.gh)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.gh)}</span></div>
+              <div class="cq-q-list">
+                <div class="cq-q-line"><strong>ক.</strong> ${esc(item.q.k)}</div>
+                <div class="cq-q-line"><strong>খ.</strong> ${esc(item.q.kh)}</div>
+                <div class="cq-q-line"><strong>গ.</strong> ${esc(item.q.g)}</div>
+                <div class="cq-q-line"><strong>ঘ.</strong> ${esc(item.q.gh)}</div>
+              </div>
+              <details class="cq-ans-details" ${cqExpandAll ? "open" : ""}>
+                <summary>নমুনা উত্তর দেখুন (ক, খ, গ, ঘ)</summary>
+                <div class="qa-ans">
+                  <div class="cq-part"><strong>ক. উত্তর:</strong> <span style="color:#a7f3d0;">${esc(item.ans.k)}</span></div>
+                  <div class="cq-part"><strong>খ. উত্তর:</strong> <span style="color:#a7f3d0;">${esc(item.ans.kh)}</span></div>
+                  <div class="cq-part"><strong>গ. উত্তর:</strong> <span style="color:#a7f3d0;">${esc(item.ans.g)}</span></div>
+                  <div class="cq-part"><strong>ঘ. উত্তর:</strong> <span style="color:#a7f3d0;">${esc(item.ans.gh)}</span></div>
+                </div>
+              </details>
               <div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(item.stem + '। গ নম্বর উত্তর: ' + item.ans.g + '। ঘ নম্বর উত্তর: ' + item.ans.gh)})">গ ও ঘ উত্তর বাংলায় শুনুন</button></div>
             </article>`).join("")}
-          <div class="pager-bar"><button type="button" id="cqPrev" ${cqPage <= 1 ? "disabled" : ""}>← পূর্ববর্তী</button><span>পৃষ্ঠা ${toBn(cqPage)} / ${toBn(totalP)}</span><button type="button" id="cqNext" ${cqPage >= totalP ? "disabled" : ""}>পরবর্তী →</button></div>`;
+          <div class="pager-bar"><button type="button" id="cqPrev" ${cqPage <= 1 ? "disabled" : ""}>← পূর্ববর্তী ১০</button><span>পৃষ্ঠা ${toBn(cqPage)} / ${toBn(totalP)} (মোট ${toBn(list.length)})</span><button type="button" id="cqNext" ${cqPage >= totalP ? "disabled" : ""}>পরবর্তী ১০ →</button></div>`;
       }
 
       if (ch.idType === "mcq_med" || ch.idType === "mcq_board") {
@@ -855,15 +914,19 @@
       }
 
       if (ch.idType === "mcq_bank") {
-        const cats = ["সব", "কার্বোহাইড্রেট", "প্রোটিন", "লিপিড", "এনজাইম"], wrongIds = getArr(EXAM_KEYS.wrong);
+        const cats = ["সব", "কার্বোহাইড্রেট", "প্রোটিন", "লিপিড", "এনজাইম"], wrongIds = getArr(EXAM_KEYS.wrong).filter((id) => id >= 0 && id < MCQ_BANK.length);
         let pool = MCQ_BANK.map((row, id) => ({ id, row }));
         if (mcqMode === "wrong") pool = pool.filter((x) => wrongIds.includes(x.id));
         if (mcqCat !== "সব") pool = pool.filter((x) => x.row[0] === mcqCat);
         const totalP = Math.max(1, Math.ceil(pool.length / 20)); mcqPage = Math.min(mcqPage, totalP);
         const slice = pool.slice((mcqPage - 1) * 20, mcqPage * 20);
         bodyHtml = `
-          <div class="filter-bar">${cats.map((c) => `<button type="button" class="mcq-c ${mcqCat === c ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}<button type="button" class="mcq-m ${mcqMode === "all" ? "active" : ""}" data-m="all">সব MCQ (${toBn(MCQ_BANK.length)})</button><button type="button" class="mcq-m ${mcqMode === "wrong" ? "active" : ""}" data-m="wrong">ভুল রিভিশন (${toBn(wrongIds.length)})</button></div>
-          ${slice.length ? slice.map((item, idx) => { const [cat, qText, opts, rightIdx, exp, src] = item.row; return `<div class="mcq-card"><div class="card-top-meta"><span class="tag-pill">${toBn((mcqPage - 1) * 20 + idx + 1)}. ${esc(cat)} • ${esc(src)}</span><button type="button" class="mini-act bm-btn ${hasBm("mcq", item.id) ? "saved" : ""}" data-bm="mcq:${item.id}">${hasBm("mcq", item.id) ? "★ বুকমার্কড" : "☆ বুকমার্ক"}</button></div><div><strong>${esc(qText)}</strong></div><div class="mcq-opts">${opts.map((o, oIdx) => `<button type="button" class="opt-btn bank-opt" data-right="${rightIdx}" data-o="${oIdx}">${esc(o)}</button>`).join("")}</div><div class="mcq-exp hidden"><strong>সঠিক উত্তর ও ব্যাখ্যা:</strong> ${esc(exp)}</div></div>`; }).join("") : `<div class="qa-card">এই ফিল্টারে কোনো প্রশ্ন নেই।</div>`}
+          <div class="filter-bar">
+            ${cats.map((c) => `<button type="button" class="mcq-c ${mcqCat === c ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}
+            <button type="button" class="mcq-m ${mcqMode === "all" ? "active" : ""}" data-m="all">সব MCQ (${toBn(MCQ_BANK.length)})</button>
+            <button type="button" id="wrongTabBtn" class="mcq-m ${mcqMode === "wrong" ? "active" : ""}" data-m="wrong">ভুল রিভিশন (${toBn(wrongIds.length)})</button>
+          </div>
+          ${slice.length ? slice.map((item, idx) => { const [cat, qText, opts, rightIdx, exp, src] = item.row; return `<div class="mcq-card" data-qid="${item.id}"><div class="card-top-meta"><span class="tag-pill">${toBn((mcqPage - 1) * 20 + idx + 1)}. ${esc(cat)} • ${esc(src)}</span><button type="button" class="mini-act bm-btn ${hasBm("mcq", item.id) ? "saved" : ""}" data-bm="mcq:${item.id}">${hasBm("mcq", item.id) ? "★ বুকমার্কড" : "☆ বুকমার্ক"}</button></div><div><strong>${esc(qText)}</strong></div><div class="mcq-opts">${opts.map((o, oIdx) => `<button type="button" class="opt-btn bank-opt" data-qid="${item.id}" data-right="${rightIdx}" data-o="${oIdx}">${esc(o)}</button>`).join("")}</div><div class="mcq-exp hidden"><strong>সঠিক উত্তর ও ব্যাখ্যা:</strong> ${esc(exp)}</div></div>`; }).join("") : `<div class="qa-card">এই ফিল্টারে কোনো প্রশ্ন নেই।</div>`}
           <div class="pager-bar"><button type="button" id="mcqPrev" ${mcqPage <= 1 ? "disabled" : ""}>← পূর্ববর্তী ২০</button><span>পৃষ্ঠা ${toBn(mcqPage)} / ${toBn(totalP)} (মোট ${toBn(pool.length)})</span><button type="button" id="mcqNext" ${mcqPage >= totalP ? "disabled" : ""}>পরবর্তী ২০ →</button></div>`;
       }
 
@@ -911,6 +974,7 @@
       }
       if (ch.idType === "cq") {
         vp.querySelectorAll(".cq-f").forEach((b) => b.addEventListener("click", () => { cqCat = b.dataset.c; cqPage = 1; renderCurrentSlide(); }));
+        vp.querySelector("#cqToggleAllBtn")?.addEventListener("click", () => { cqExpandAll = !cqExpandAll; renderCurrentSlide(); });
         vp.querySelector("#cqPrev")?.addEventListener("click", () => { cqPage--; renderCurrentSlide(); });
         vp.querySelector("#cqNext")?.addEventListener("click", () => { cqPage++; renderCurrentSlide(); });
       }
@@ -928,9 +992,20 @@
         vp.querySelector("#mcqPrev")?.addEventListener("click", () => { mcqPage--; renderCurrentSlide(); });
         vp.querySelector("#mcqNext")?.addEventListener("click", () => { mcqPage++; renderCurrentSlide(); });
         vp.querySelectorAll(".bank-opt").forEach((ob) => ob.addEventListener("click", () => {
-          const card = ob.closest(".mcq-card"), right = Number(ob.dataset.right), picked = Number(ob.dataset.o);
+          const card = ob.closest(".mcq-card"), qid = Number(ob.dataset.qid), right = Number(ob.dataset.right), picked = Number(ob.dataset.o);
           card.querySelectorAll(".bank-opt").forEach((x, idx) => { x.disabled = true; if (idx === right) x.classList.add("correct"); else if (idx === picked) x.classList.add("wrong"); });
           card.querySelector(".mcq-exp")?.classList.remove("hidden");
+
+          // স্বয়ংক্রিয় ভুল রিভিশন আপডেট
+          let wrongArr = getArr(EXAM_KEYS.wrong).filter((id) => id >= 0 && id < MCQ_BANK.length);
+          if (picked === right) {
+            wrongArr = wrongArr.filter((id) => id !== qid);
+          } else if (!wrongArr.includes(qid)) {
+            wrongArr.push(qid);
+          }
+          setArr(EXAM_KEYS.wrong, wrongArr);
+          const wt = document.getElementById("wrongTabBtn");
+          if (wt) wt.textContent = `ভুল রিভিশন (${toBn(wrongArr.length)})`;
         }));
       }
     }
@@ -945,14 +1020,14 @@
       { kw: ["এনজাইম", "তালা", "induced fit", "কো-এনজাইম", "পেকটিনেজ", "ট্রিপসিন", "ইউরোকাইনেজ"], title: "এনজাইমের ক্রিয়াকৌশল ও ব্যবহার", s1: "প্রোটিনধর্মী জৈব অণুঘটক (ব্যতিক্রম: রাইবোজাইম RNA), পরম তাপমাত্রা ৩৫°C–৪০°C, pH ৬–৯।", s2: "এমিল ফিশার (১৮৯৪) তালা-চাবি এবং কোশল্যান্ড (১৯৫৮) Induced Fit মতবাদ দেন।", s3: "পেকটিনেজ (রস), রেনিন (পনির), ট্রিপসিন (ছানি), ইউরোকাইনেজ (জমাট রক্ত)।" }
     ];
     const RUBRICS = [
-      { id: "sucrose", title: "সুক্রোজের গঠন ও অবিজারক হওয়ার কারণ", kws: ["আলফা", "বিটা", "ফ্রুক্টোজ", "১,২", "গ্লাইকোসাইডিক", "অবিজারক"], tip: "α-D-গ্লুকোজ (C-1) ও β-D-ফ্রুক্টোজ (C-2), α-1,2 বন্ধন, -H₂O এবং মুক্ত -CHO/>C=O না থাকা—এই ৪টি মূল কথা লিখুন।" },
+      { id: "sucrose", title: "সুক্রোজের গঠন ও অবিজারক হওয়ার কারণ", kws: ["আলফা", "বিটা", "ফ্রুক্টোজ", "১,২", "গ্লাইকোসাইডিক", "অবিজারক"], tip: "α-D-গ্লুকোজ (C-1) ও β-D-ফ্রুক্টোজ (C-2), α-1,2 বন্ধন, -H₂O এবং মুক্ত -CHO/>C=O না থাকা—এই ৪টি মূল কথা লিখুন।" },
       { id: "peptide", title: "পেপটাইড বন্ধন ও প্রোটিন সংশ্লেষণ", kws: ["কার্বোক্সিল", "অ্যামিনো", "পানি", "পেপটাইড", "৫১"], tip: "-COOH থেকে -OH ও -NH₂ থেকে -H মিলে ১ অণু H₂O অপসারণ ও -CO-NH- বন্ধন উল্লেখ করুন।" },
       { id: "starch-cell", title: "স্টার্চ বনাম সেলুলোজ পার্থক্য", kws: ["আলফা", "বিটা", "আয়োডিন", "নীল", "সেলুলেজ"], tip: "স্টার্চ α-D-গ্লুকোজ (আয়োডিনে গাঢ় নীল) ও সেলুলোজ β-D-গ্লুকোজ (বর্ণহীন, মানুষে সেলুলেজ নেই)—তুলনা করুন।" },
       { id: "enzyme", title: "এনজাইমের ক্রিয়াকৌশল ও Induced Fit", kws: ["অ্যাকটিভ", "সাবস্ট্রেট", "ফিশার", "কোশল্যান্ড", "সক্রিয়করণ"], tip: "অ্যাকটিভ সাইটে E-S কমপ্লেক্স, Ea হ্রাস ও ফিশার বনাম কোশল্যান্ডের মতবাদ ব্যাখ্যা করুন।" },
       { id: "chol", title: "কোলেস্টেরল, HDL ও LDL", kws: ["২৭", "প্লাজমামেমব্রেন", "ldl", "hdl", "থ্রম্বোসিস"], tip: "২৭-কার্বন স্টেরল, LDL বেশি হলে করোনারি থ্রম্বোসিস ও মহিলাদের HDL বেশি হওয়ায় কম ঝুঁকি উল্লেখ করুন।" }
     ];
 
-    const getLearned = () => { try { return JSON.parse(localStorage.getItem(LEARNED_KEY)) || []; } catch (_) { return []; } };
+    const getLearned = () => { try { const v = JSON.parse(localStorage.getItem(LEARNED_KEY)); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
     const getStats = () => { try { return JSON.parse(localStorage.getItem(STATS_KEY)) || { qCount: 0, taughtCount: 0 }; } catch (_) { return { qCount: 0, taughtCount: 0 }; } };
     const updateAiStat = () => { const st = getStats(), ln = getLearned().length; document.getElementById("aiBrainStat").textContent = `বাংলা ব্যাখ্যা • ছবি যাচাই • সেলফ-ট্রেনড (${toBn(st.qCount)} প্রশ্ন, +${toBn(ln)} নোট)`; };
 
@@ -960,7 +1035,7 @@
       const q = query.toLowerCase().trim(), tokens = q.split(/[\s,।?!-]+/).filter((t) => t.length > 1);
       const st = getStats(); st.qCount++; try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (_) {} updateAiStat();
       const custom = getLearned().find((it) => (it.kws || []).some((k) => q.includes(k.toLowerCase())) || tokens.some((t) => it.ans.toLowerCase().includes(t)));
-      if (custom) return { plain: `${custom.title}। ${custom.ans}`, html: `<div class="tutor-card"><h4>${esc(custom.title)} (সেলফ-লার্ন্ড)</h4><p>${esc(custom.ans)}</p></div>` };
+      if (custom) return { plain: `${custom.title}। ${custom.ans}`, html: `<div class="tutor-card"><h4>${esc(custom.title)} (সেলফ-লার্ন্ড)</h4><p>${esc(custom.ans)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(custom.title + '। ' + custom.ans)})">বাংলায় শুনুন</button></div></div>` };
       let best = null, bestSc = 0;
       for (const item of KB) { let sc = 0; for (const k of item.kw) { const kl = k.toLowerCase(); if (q.includes(kl)) sc += 3; else if (tokens.some((t) => kl.includes(t) || t.includes(kl))) sc += 1; } if (sc > bestSc) { bestSc = sc; best = item; } }
       if (best && bestSc >= 2) {
@@ -968,7 +1043,9 @@
         return { plain: `${best.title}। ${best.s1} ${best.s2}`, html: `<div class="tutor-card"><h4>${esc(best.title)}</h4><p><strong>১. মূল তথ্য:</strong> ${esc(best.s1)}</p><p><strong>২. ব্যাখ্যা:</strong> ${esc(best.s2)}</p><p><strong>৩. বিশেষ:</strong> ${esc(best.s3)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(best.title + '। ' + best.s1 + ' ' + best.s2)})">বাংলায় শুনুন</button><button type="button" class="mini-act simple-btn" data-q="${esc(query)}">আরও সহজ করে বলো</button></div></div>` };
       }
       const sqHit = SQ_BANK.find((s) => tokens.some((t) => s.q.toLowerCase().includes(t) || s.ans.toLowerCase().includes(t)));
-      if (sqHit) return { plain: `${sqHit.q}। উত্তর: ${sqHit.ans}`, html: `<div class="tutor-card"><h4>${esc(sqHit.q)}</h4><p>${esc(sqHit.ans)}</p></div>` };
+      if (sqHit) return { plain: `${sqHit.q}। উত্তর: ${sqHit.ans}`, html: `<div class="tutor-card"><h4>${esc(sqHit.q)}</h4><p>${esc(sqHit.ans)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(sqHit.q + '। উত্তর: ' + sqHit.ans)})">বাংলায় শুনুন</button></div></div>` };
+      const mcqHit = MCQ_BANK.find((m) => tokens.some((t) => m[1].toLowerCase().includes(t) || m[4].toLowerCase().includes(t)));
+      if (mcqHit) return { plain: `${mcqHit[1]}। সঠিক উত্তর: ${mcqHit[2][mcqHit[3]]}। ${mcqHit[4]}`, html: `<div class="tutor-card"><h4>${esc(mcqHit[1])}</h4><p><strong>সঠিক উত্তর:</strong> ${esc(mcqHit[2][mcqHit[3]])}</p><p>${esc(mcqHit[4])}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(mcqHit[1] + '। সঠিক উত্তর: ' + mcqHit[2][mcqHit[3]] + '। ' + mcqHit[4])})">বাংলায় শুনুন</button></div></div>` };
       return { plain: "কোষ রসায়নের নির্দিষ্ট টপিক লিখে জিজ্ঞাসা করুন।", html: `<div class="tutor-card"><h4>আরেকটু নির্দিষ্ট করুন</h4><p>রাইবোজ, গ্লুকোজ, সুক্রোজ, স্টার্চ/সেলুলোজ, অ্যামিনো অ্যাসিড, কোলেস্টেরল বা এনজাইম সম্পর্কে যেকোনো প্রশ্ন করুন।</p></div>` };
     }
 
@@ -1024,18 +1101,16 @@
       loadPassCfg();
       const nav = document.getElementById("topicNav");
       nav.innerHTML = CHAPTERS.map((c, i) => `<button type="button" class="nav-item ${i === curIdx ? "active" : ""}" data-i="${i}">${esc(c.title)}</button>`).join("");
-      nav.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => { curIdx = Number(b.dataset.i); renderCurrentSlide(); document.getElementById("sidebar")?.classList.remove("open"); }));
+      nav.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => { curIdx = Number(b.dataset.i); renderCurrentSlide(); window.scrollTo(0, 0); document.getElementById("sidebar")?.classList.remove("open"); }));
       document.getElementById("topicSearch").addEventListener("input", (e) => { const q = e.target.value.trim().toLowerCase(); nav.querySelectorAll(".nav-item").forEach((b) => { b.style.display = !q || b.textContent.toLowerCase().includes(q) ? "" : "none"; }); });
 
       syncSpecUI();
       syncLockScreen();
       updateAiStat();
 
-      // পাসওয়ার্ড লক বাটন ও এন্টার কী
       document.getElementById("unlockBtn").addEventListener("click", submitStudentPass);
       document.getElementById("studentPassInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitStudentPass(); });
 
-      // টপবার থেকে লক বাটন
       document.getElementById("lockAppTopBtn").addEventListener("click", () => {
         isUnlocked = false;
         ERC_VOICE.stop();
@@ -1043,7 +1118,6 @@
         syncLockScreen();
       });
 
-      // ওনার মডাল
       const openOwner = () => {
         document.getElementById("ownerModal").classList.remove("hidden");
         document.getElementById("ownerAuthStep").classList.remove("hidden");
@@ -1057,7 +1131,8 @@
       window.addEventListener("keydown", (e) => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") openOwner(); });
 
       document.getElementById("verifyOwnerBtn").addEventListener("click", () => {
-        if ((document.getElementById("ownerPinInput").value || "").trim() === appCfg.ownerPin) {
+        const entered = (document.getElementById("ownerPinInput").value || "").trim();
+        if (entered && hashPin(entered) === appCfg.ownerPinHash) {
           document.getElementById("ownerAuthStep").classList.add("hidden");
           document.getElementById("ownerControls").classList.remove("hidden");
           document.getElementById("newStudentPass").value = appCfg.studentPass;
@@ -1086,8 +1161,9 @@
       document.getElementById("updateOwnerPinBtn").addEventListener("click", () => {
         const p = (document.getElementById("newOwnerPin").value || "").trim();
         if (!p) return;
-        appCfg.ownerPin = p;
+        appCfg.ownerPinHash = hashPin(p);
         savePassCfg();
+        document.getElementById("newOwnerPin").value = "";
         msg("নতুন ওনার পিন সেভ হয়েছে।");
       });
       document.getElementById("saveVisionKeyBtn").addEventListener("click", () => {
@@ -1121,13 +1197,31 @@
       });
 
       document.getElementById("toggleSidebarBtn").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
-      document.getElementById("prevSlideBtn").addEventListener("click", () => { curIdx = (curIdx - 1 + CHAPTERS.length) % CHAPTERS.length; renderCurrentSlide(); });
-      document.getElementById("nextSlideBtn").addEventListener("click", () => { curIdx = (curIdx + 1) % CHAPTERS.length; renderCurrentSlide(); });
+      document.getElementById("prevSlideBtn").addEventListener("click", () => { curIdx = (curIdx - 1 + CHAPTERS.length) % CHAPTERS.length; renderCurrentSlide(); window.scrollTo(0, 0); });
+      document.getElementById("nextSlideBtn").addEventListener("click", () => { curIdx = (curIdx + 1) % CHAPTERS.length; renderCurrentSlide(); window.scrollTo(0, 0); });
       document.getElementById("replayAnimBtn").addEventListener("click", () => renderCurrentSlide());
       document.getElementById("readSlideBtn").addEventListener("click", () => ERC_VOICE.toggleEl(document.getElementById("slideBodyContent")));
 
-      const fSizes = ["font-sm", "font-md", "font-lg", "font-xl"]; let fIdx = 1;
-      const setFont = (i) => { fIdx = Math.max(0, Math.min(fSizes.length - 1, i)); document.body.classList.remove(...fSizes); document.body.classList.add(fSizes[fIdx]); };
+      // ফন্ট সাইজ ও ট্রানজিশন প্রিফারেন্স সংরক্ষণ
+      const fSizes = ["font-sm", "font-md", "font-lg", "font-xl"];
+      let uiPrefs = { fontIdx: 1, transition: "cube3d" };
+      try { const savedUi = JSON.parse(localStorage.getItem(UI_PREF_KEY)); if (savedUi) uiPrefs = { ...uiPrefs, ...savedUi }; } catch (_) {}
+      let fIdx = uiPrefs.fontIdx;
+      const setFont = (i) => {
+        fIdx = Math.max(0, Math.min(fSizes.length - 1, i));
+        document.body.classList.remove(...fSizes);
+        document.body.classList.add(fSizes[fIdx]);
+        uiPrefs.fontIdx = fIdx;
+        try { localStorage.setItem(UI_PREF_KEY, JSON.stringify(uiPrefs)); } catch (_) {}
+      };
+      setFont(fIdx);
+      const trSel = document.getElementById("transitionSelect");
+      if (trSel && uiPrefs.transition) trSel.value = uiPrefs.transition;
+      trSel?.addEventListener("change", (e) => {
+        uiPrefs.transition = e.target.value;
+        try { localStorage.setItem(UI_PREF_KEY, JSON.stringify(uiPrefs)); } catch (_) {}
+      });
+
       document.getElementById("fontDownBtn").addEventListener("click", () => setFont(fIdx - 1));
       document.getElementById("fontResetBtn").addEventListener("click", () => setFont(1));
       document.getElementById("fontUpBtn").addEventListener("click", () => setFont(fIdx + 1));
