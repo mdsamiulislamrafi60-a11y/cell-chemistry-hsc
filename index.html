@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>কোষ রসায়ন (Cell Chemistry) • HSC বায়োলজি ১ম পত্র | MADE BY ERC-YAN</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="data-chapters.js"></script>
+  <script src="labs-and-diagrams.js"></script>
+  <script src="data-sq.js"></script>
+  <script src="data-cq.js"></script>
+  <script src="data-mcq.js"></script>
+  <style>
+    :root {
+      --bg-deep: #060a10;
+      --bg-surface: #0c121c;
+      --bg-elevated: #121a27;
+      --bg-glass: rgba(13, 19, 30, 0.94);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(16, 185, 129, 0.42);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent-emerald: #10b981;
+      --accent-cyan: #22d3ee;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a78bfa;
+      --base-font: 18px;
+      --shadow-3d: 0 22px 56px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Hind Siliguri', sans-serif;
+      font-size: var(--base-font);
+      line-height: 1.72;
+      overflow-x: hidden;
+    }
+    body.font-sm { --base-font: 16px; }
+    body.font-md { --base-font: 18px; }
+    body.font-lg { --base-font: 21px; }
+    body.font-xl { --base-font: 24px; }
+    .hidden { display: none !important; }
+
+    #bg3DCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.42; }
+
+    /* লক স্ক্রিন */
+    .lock-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      display: grid; place-items: center; padding: 20px;
+      background: radial-gradient(ellipse at 18% 15%, rgba(16, 185, 129, 0.16), transparent 48%),
+                  radial-gradient(ellipse at 82% 85%, rgba(34, 211, 238, 0.14), transparent 48%),
+                  #05080d;
+    }
+    .lock-card {
+      position: relative; width: 100%; max-width: 520px;
+      background: var(--bg-glass); backdrop-filter: blur(16px);
+      border: 1px solid var(--border-accent); border-radius: 22px;
+      padding: 36px 30px; text-align: center; box-shadow: var(--shadow-3d);
+      animation: depthEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .shake-card { animation: shakeErr 0.38s ease; }
+    @keyframes shakeErr { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+    .brand-tag {
+      display: inline-block; padding: 5px 14px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.12em; color: #04130d;
+      background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+      margin-bottom: 14px;
+    }
+    .lock-card h1 { margin: 0 0 8px; font-size: 1.62rem; font-weight: 700; }
+    .subtitle { margin: 0 0 14px; color: var(--text-secondary); font-size: 0.9rem; }
+    .notice-line { background: rgba(34, 211, 238, 0.08); border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 10px; padding: 10px 14px; font-size: 0.9rem; color: #cbd5e1; }
+    .lock-help { margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary); }
+    .lock-input-row, .ctrl-row { display: flex; gap: 10px; margin-top: 14px; }
+
+    input, textarea, select {
+      background: #080d15; color: var(--text-primary);
+      border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 10px 13px; font-family: inherit; font-size: 0.94rem;
+    }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.14); }
+    .lock-input-row input, .ctrl-row input { flex: 1; }
+
+    button {
+      background: var(--bg-elevated); color: var(--text-primary);
+      border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 8px 14px; font-family: inherit; font-weight: 600; font-size: 0.88rem;
+      cursor: pointer; transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    button:hover { border-color: var(--accent-cyan); transform: translateY(-1px); }
+    button.active { background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan)); color: #04130d; border-color: transparent; font-weight: 700; }
+    .accent-btn, #unlockBtn { background: linear-gradient(135deg, var(--accent-emerald), #0ea5e9); color: #04130d; border: none; font-weight: 700; }
+    .owner-key-btn { position: absolute; right: 16px; bottom: 14px; padding: 5px 11px; font-size: 0.76rem; opacity: 0.82; }
+    .error-msg { color: var(--accent-rose); font-size: 0.88rem; font-weight: 600; margin-top: 8px; min-height: 22px; }
+    .success-msg { color: var(--accent-emerald); font-size: 0.88rem; font-weight: 600; margin-top: 8px; }
+    .sync-badge { margin-top: 10px; font-size: 0.78rem; color: var(--accent-amber); }
+
+    /* মডাল */
+    .modal-overlay { position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; padding: 16px; background: rgba(3, 7, 14, 0.88); backdrop-filter: blur(10px); }
+    .modal-box { width: 100%; max-width: 580px; max-height: 88vh; overflow-y: auto; background: var(--bg-surface); border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 20px; padding: 24px; box-shadow: var(--shadow-3d); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-box label { display: block; font-size: 0.86rem; color: var(--text-secondary); margin-top: 12px; }
+    .danger-zone { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(244, 63, 94, 0.35); }
+    .danger-zone button { border-color: rgba(244, 63, 94, 0.5); color: #fecdd3; }
+    .learned-log { margin-top: 12px; padding: 12px; background: #070b11; border-radius: 10px; font-size: 0.84rem; max-height: 220px; overflow-y: auto; }
+
+    /* লেআউট শেল */
+    .app-shell { position: relative; z-index: 2; display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: rgba(10, 15, 23, 0.96); border-right: 1px solid var(--border-subtle);
+      padding: 18px 14px; display: flex; flex-direction: column; gap: 12px;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+    .brand-title { font-size: 1.28rem; font-weight: 700; }
+    .brand-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; color: var(--accent-emerald); font-weight: 700; }
+    .spec-box { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 10px 12px; font-size: 0.8rem; }
+    .spec-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .spec-badge { font-family: 'JetBrains Mono', monospace; color: var(--accent-cyan); font-weight: 700; font-size: 0.76rem; }
+    .spec-box select { width: 100%; padding: 6px 8px; font-size: 0.82rem; margin-top: 4px; }
+    .progress-track { height: 6px; border-radius: 999px; background: #080d15; margin-top: 6px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan)); transition: width 0.45s ease; }
+
+    .topic-nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav-item { text-align: left; padding: 9px 12px; border-radius: 10px; background: transparent; border: 1px solid transparent; color: var(--text-secondary); font-size: 0.88rem; }
+    .nav-item:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.03); }
+    .nav-item.active { background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(34, 211, 238, 0.14)); border-color: var(--border-accent); color: #ecfdf5; font-weight: 700; }
+
+    .main-stage { display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar, .bottombar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 20px; background: rgba(10, 15, 23, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle); position: sticky; top: 0; z-index: 30;
+    }
+    .bottombar { top: auto; bottom: 0; border-bottom: none; border-top: 1px solid var(--border-subtle); }
+    .top-left, .topbar-tools, .tool-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .topic-heading { font-weight: 700; font-size: 0.98rem; color: var(--accent-amber); }
+    .page-watermark { margin-left: 10px; padding: 3px 10px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700; color: var(--accent-emerald); background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .voice-warn { margin: 12px 24px 0; padding: 10px 14px; border-radius: 10px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; font-size: 0.86rem; }
+
+    /* স্লাইড ও বোর্ড ব্যাজ */
+    .slide-viewport { flex: 1; width: 100%; max-width: 1220px; margin: 0 auto; padding: 24px 26px 46px; perspective: 1600px; }
+    .slide-card {
+      background: linear-gradient(165deg, rgba(18, 27, 40, 0.95), rgba(10, 15, 24, 0.98));
+      border: 1px solid var(--border-subtle); border-radius: 22px;
+      padding: 28px 30px; box-shadow: var(--shadow-3d);
+    }
+    .slide-badge {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      font-size: 0.82rem; font-weight: 700; color: var(--accent-cyan);
+      padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
+    }
+    .slide-badge .wm { font-family: 'JetBrains Mono', monospace; color: var(--accent-emerald); }
+    .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .title-row h2 {
+      margin: 0; font-size: 1.72rem; line-height: 1.3; flex: 1; min-width: 240px;
+      background: linear-gradient(90deg, #f8fafc, var(--accent-cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .board-badges-wrap { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .board-chip {
+      display: inline-block; padding: 2px 9px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 700; color: #fde68a;
+      background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+    }
+    .sub-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .sub-head h3 { margin: 0; font-size: 1.08rem; color: var(--accent-emerald); }
+
+    @keyframes depthEnter { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes trCube3D { from { opacity: 0; transform: rotateY(-14deg) translateZ(-70px); } to { opacity: 1; transform: rotateY(0) translateZ(0); } }
+    @keyframes trFlip3D { from { opacity: 0; transform: rotateX(-14deg) translateY(24px); } to { opacity: 1; transform: rotateX(0) translateY(0); } }
+    @keyframes trZoom3D { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes trSlide3D { from { opacity: 0; transform: translateX(36px); } to { opacity: 1; transform: translateX(0); } }
+
+    .tr-cube3d { animation: trCube3D 0.52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tr-flip   { animation: trFlip3D 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tr-zoom   { animation: trZoom3D 0.45s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .tr-slide  { animation: trSlide3D 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .tr-chalk  { animation: depthEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .stagger-item { opacity: 0; animation: depthEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--d, 0ms); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin: 16px 0; }
+    .info-box { background: rgba(11, 17, 27, 0.9); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px 18px; }
+    .info-box h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--accent-emerald); }
+    .callout-box { background: rgba(245, 158, 11, 0.08); border-left: 4px solid var(--accent-amber); border-radius: 12px; padding: 14px 18px; margin: 16px 0; }
+    .data-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+    .data-table th, .data-table td { border: 1px solid var(--border-subtle); padding: 10px 12px; text-align: left; }
+    .data-table th { background: rgba(16, 185, 129, 0.14); color: var(--accent-cyan); font-weight: 700; }
+
+    /* ২ডি SVG ও ৩ডি ল্যাব */
+    .board-svg-card { margin: 18px 0; background: #070c14; border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 14px; overflow: hidden; }
+    .board-svg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 15px; background: rgba(16, 185, 129, 0.08); border-bottom: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.88rem; font-weight: 700; }
+    .board-svg-head em { font-style: normal; font-size: 0.75rem; color: var(--accent-amber); padding: 2px 9px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); }
+    .board-svg-stage { padding: 14px; overflow-x: auto; }
+    .board-svg-stage svg { display: block; min-width: 500px; height: auto; }
+
+    .mini-lab-mount {
+      margin-top: 24px; padding: 20px; border-radius: 18px;
+      background: radial-gradient(circle at top right, rgba(34, 211, 238, 0.08), transparent 55%), #090e17;
+      border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+    .lab-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .lab-title { font-weight: 700; font-size: 1.06rem; color: var(--accent-amber); }
+    .lab-controls, .lab-view-switch { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .lab-stage-3d { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: center; background: #060a10; border-radius: 14px; padding: 14px; border: 1px solid var(--border-subtle); }
+    .canvas-3d-box { position: relative; width: 100%; height: 260px; border-radius: 12px; overflow: hidden; background: radial-gradient(circle at center, #0e1928 0%, #05080f 100%); border: 1px solid rgba(255, 255, 255, 0.06); cursor: grab; touch-action: none; user-select: none; }
+    .canvas-3d-box canvas { width: 100%; height: 100%; display: block; }
+    .lab-readout { background: rgba(18, 27, 40, 0.9); border-left: 3px solid var(--accent-emerald); border-radius: 12px; padding: 14px 16px; font-size: 0.94rem; }
+    .lab-readout strong { color: var(--accent-amber); }
+
+    /* SQ / CQ / MCQ / Model Test */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .qa-card, .cq-card, .mcq-card { background: rgba(14, 21, 32, 0.95); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; }
+    .card-top-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 0.8rem; }
+    .tag-pill { padding: 2px 9px; border-radius: 999px; background: rgba(34, 211, 238, 0.12); color: var(--accent-cyan); font-weight: 700; }
+    .bm-btn { padding: 3px 9px; font-size: 0.78rem; }
+    .bm-btn.saved { background: rgba(245, 158, 11, 0.22); border-color: var(--accent-amber); color: var(--accent-amber); }
+    .qa-card summary { cursor: pointer; font-weight: 700; color: var(--accent-amber); }
+    .qa-ans { margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(16, 185, 129, 0.28); }
+    .cq-stem { background: rgba(16, 185, 129, 0.06); border: 1px solid rgba(16, 185, 129, 0.22); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+    .cq-part { margin: 8px 0; padding-left: 10px; border-left: 2px solid rgba(34, 211, 238, 0.35); }
+
+    .mcq-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; margin-top: 10px; }
+    .opt-btn { text-align: left; padding: 10px 13px; border-radius: 10px; background: #090f18; border: 1px solid rgba(148, 163, 184, 0.18); font-size: 0.93rem; }
+    .opt-btn.picked { border-color: var(--accent-cyan); background: rgba(34, 211, 238, 0.16); color: #e0f2fe; font-weight: 700; }
+    .opt-btn.correct { background: rgba(16, 185, 129, 0.22); border-color: var(--accent-emerald); color: #d1fae5; font-weight: 700; }
+    .opt-btn.wrong { background: rgba(244, 63, 94, 0.22); border-color: var(--accent-rose); color: #ffe4e6; }
+    .mcq-exp { margin-top: 10px; padding: 11px 14px; border-radius: 10px; background: rgba(34, 211, 238, 0.08); border-left: 3px solid var(--accent-cyan); font-size: 0.92rem; }
+
+    .exam-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; background: #09101a; border: 1px solid var(--border-accent); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; }
+    .exam-clock { font-family: 'JetBrains Mono', monospace; font-size: 1.25rem; font-weight: 700; color: var(--accent-amber); }
+    .q-grid { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 18px; }
+    .q-dot { width: 34px; height: 34px; padding: 0; font-size: 0.8rem; border-radius: 8px; }
+    .q-dot.answered { background: rgba(16, 185, 129, 0.28); border-color: var(--accent-emerald); color: #d1fae5; }
+    .q-dot.flagged { border-color: var(--accent-amber); color: var(--accent-amber); }
+    .result-box { background: #09121e; border: 1.5px solid var(--accent-emerald); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
+    .stat-card { background: #101926; border-radius: 10px; padding: 12px; text-align: center; }
+    .stat-card strong { display: block; font-size: 1.3rem; color: var(--accent-cyan); }
+    .pager-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+    /* শিক্ষক AI ড্রয়ার */
+    .tutor-drawer { position: fixed; right: 18px; bottom: 68px; z-index: 880; width: min(495px, calc(100vw - 24px)); height: min(650px, 82vh); background: #0b111b; border: 1px solid var(--border-accent); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 26px 68px rgba(0, 0, 0, 0.82); }
+    .tutor-header { padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: linear-gradient(90deg, rgba(16, 185, 129, 0.16), rgba(34, 211, 238, 0.12)); border-bottom: 1px solid var(--border-subtle); }
+    .tutor-head-actions { display: flex; gap: 6px; align-items: center; }
+    .tutor-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px 12px; background: #080d15; border-bottom: 1px solid var(--border-subtle); }
+    .t-tab { padding: 7px 6px; font-size: 0.8rem; }
+    .tutor-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .tutor-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .msg-user { align-self: flex-end; max-width: 85%; background: rgba(34, 211, 238, 0.16); border: 1px solid rgba(34, 211, 238, 0.35); border-radius: 12px; padding: 10px 13px; font-size: 0.9rem; }
+    .tutor-card, .verify-report { background: #111a27; border: 1px solid rgba(34, 211, 238, 0.24); border-radius: 12px; padding: 13px 15px; font-size: 0.9rem; }
+    .tutor-card h4, .verify-report h4 { margin: 0 0 8px; color: var(--accent-amber); }
+    .tutor-actions-row { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+    .mini-act { padding: 4px 10px; font-size: 0.78rem; color: var(--accent-cyan); border-color: rgba(34, 211, 238, 0.38); }
+    .tutor-quick-chips { display: flex; gap: 5px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid rgba(255,255,255,0.05); }
+    .chip-btn { padding: 4px 9px; font-size: 0.75rem; border-radius: 999px; color: var(--accent-cyan); }
+    .tutor-form { display: flex; gap: 8px; padding: 10px 12px; background: #080d14; }
+    .tutor-form input { flex: 1; }
+    .verify-box { padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+    .verify-box label { font-size: 0.84rem; color: var(--text-secondary); }
+    .photo-preview img { width: 100%; max-height: 150px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border-accent); background: #05080e; }
+    .v-ok { color: #a7f3d0; margin-top: 6px; }
+    .v-miss { color: #fda4af; margin-top: 6px; }
+    .v-trap { color: #fde68a; margin-top: 6px; }
+    .v-model { margin-top: 8px; padding: 10px; background: rgba(16, 185, 129, 0.1); border-radius: 8px; }
+    .full-w { width: 100%; }
+
+    body.perf-lite .topbar, body.perf-lite .bottombar, body.perf-lite .lock-card, body.perf-lite .modal-overlay { backdrop-filter: none !important; }
+    body.perf-lite .slide-card { box-shadow: none !important; }
+
+    @media (max-width: 920px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; left: -320px; width: 285px; z-index: 650; transition: left 0.28s ease; }
+      .sidebar.open { left: 0; }
+      .lab-stage-3d { grid-template-columns: 1fr; }
+      .slide-viewport { padding: 14px 12px 42px; }
+    }
+    @media (max-width: 540px) {
+      .topbar { padding: 8px 12px; gap: 6px; }
+      .topbar button, .topbar select { padding: 6px 8px; font-size: 0.78rem; }
+      .topic-heading { font-size: 0.9rem; max-width: 175px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+  </style>
+</head>
+<body class="font-md">
+
+  <!-- স্টুডেন্ট পাসওয়ার্ড লক স্ক্রিন (সবসময় প্রথমে প্রদর্শিত হবে) -->
+  <section id="lockScreen" class="lock-overlay">
+    <div id="lockCard" class="lock-card">
+      <div class="brand-tag">MADE BY ERC-YAN</div>
+      <h1>কোষ রসায়ন (Cell Chemistry)</h1>
+      <p class="subtitle">HSC জীববিজ্ঞান ১ম পত্র • অধ্যায় ০৩ • ড. মোহাম্মদ আবুল হাসান (NCTB)</p>
+      <p id="lockNotice" class="notice-line">অধ্যয়ন শুরু করতে অনুমোদিত স্টুডেন্ট পাসওয়ার্ড প্রদান করুন।</p>
+      <div class="lock-input-row">
+        <input type="password" id="studentPassInput" placeholder="স্টুডেন্ট পাসওয়ার্ড লিখুন..." autocomplete="off" />
+        <button id="unlockBtn" type="button">প্রবেশ করুন</button>
+      </div>
+      <div id="lockError" class="error-msg" aria-live="polite"></div>
+      <p class="lock-help">পাসওয়ার্ড পরিবর্তন হলে অনুমোদিত অ্যাডমিনের কাছ থেকে পাসওয়ার্ড সংগ্রহ করুন।</p>
+      <div id="syncStatus" class="sync-badge">পাসওয়ার্ড সুরক্ষা সক্রিয়</div>
+      <button id="ownerTriggerLock" class="owner-key-btn" type="button">ওনার</button>
+    </div>
+  </section>
+
+  <!-- ওনার মডাল -->
+  <div id="ownerModal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>ERC-YAN ওনার কন্ট্রোল ও AI ম্যানেজার</h2>
+        <button id="closeOwnerModal" type="button">✕</button>
+      </div>
+      <div id="ownerAuthStep">
+        <p>মাস্টার ওনার পিন দিন:</p>
+        <div class="ctrl-row">
+          <input type="password" id="ownerPinInput" placeholder="মাস্টার পিন..." />
+          <button id="verifyOwnerBtn" type="button">যাচাই করুন</button>
+        </div>
+        <div id="ownerAuthError" class="error-msg"></div>
+      </div>
+      <div id="ownerControls" class="hidden">
+        <label>গ্লোবাল স্টুডেন্ট পাসওয়ার্ড:</label>
+        <div class="ctrl-row"><input type="text" id="newStudentPass" /><button id="updateStudentPassBtn" type="button">আপডেট</button></div>
+        <label>লক স্ক্রিন নোটিশ:</label>
+        <div class="ctrl-row"><input type="text" id="newLockNotice" /><button id="updateNoticeBtn" type="button">সেভ</button></div>
+        <label>মাস্টার ওনার পিন পরিবর্তন:</label>
+        <div class="ctrl-row"><input type="password" id="newOwnerPin" placeholder="নতুন ওনার পিন..." /><button id="updateOwnerPinBtn" type="button">বদলান</button></div>
+        <label>লাইভ ভিশন AI API Key (ঐচ্ছিক):</label>
+        <div class="ctrl-row"><input type="password" id="visionApiKeyInput" placeholder="ঐচ্ছিক API Key" /><button id="saveVisionKeyBtn" type="button">সংরক্ষণ</button></div>
+        <div class="danger-zone">
+          <button id="lockNowBtn" type="button">এখনই লক করুন</button>
+          <button id="toggleFreezeBtn" type="button">ইমার্জেন্সি ফ্রিজ টগল</button>
+          <button id="viewLearnedBtn" type="button">শেখা নোট দেখুন / মুছুন</button>
+        </div>
+        <div id="ownerActionMsg" class="success-msg"></div>
+        <div id="learnedLogBox" class="learned-log hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- মূল অ্যাপ শেল -->
+  <div id="appShell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand-title">কোষ রসায়ন</div>
+        <div class="brand-sub">MADE BY ERC-YAN</div>
+      </div>
+      <input type="search" id="topicSearch" placeholder="অধ্যায় বা টপিক খুঁজুন..." />
+
+      <div class="spec-box">
+        <div class="spec-top">
+          <span>হার্ডওয়্যার মোড</span>
+          <span id="specHudBadge" class="spec-badge">Spec: AUTO</span>
+        </div>
+        <select id="specTierSelect" aria-label="পারফরম্যান্স মোড">
+          <option value="auto">Auto (ডিভাইস স্পেক অনুযায়ী)</option>
+          <option value="ultra">Ultra (PC / High 3D + 60 FPS)</option>
+          <option value="balanced">Balanced (Standard Mobile)</option>
+          <option value="lite">Lite (Battery Saver / Low RAM)</option>
+        </select>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;font-size:0.78rem;">
+          <span>পঠিত অধ্যায়</span>
+          <strong id="readPctText" style="color:var(--accent-emerald);">০%</strong>
+        </div>
+        <div class="progress-track"><div id="readProgressBar" class="progress-fill"></div></div>
+      </div>
+
+      <nav id="topicNav" class="topic-nav" aria-label="বিষয়সূচি"></nav>
+    </aside>
+
+    <main class="main-stage">
+      <header class="topbar">
+        <div class="top-left">
+          <button id="toggleSidebarBtn" type="button">বিষয়সূচি</button>
+          <div id="currentTopicTitle" class="topic-heading">১. জীবকোষের রাসায়নিক ভিত্তি</div>
+        </div>
+        <div class="topbar-tools">
+          <button id="readSlideBtn" type="button">শুনুন (বাংলা)</button>
+          <select id="voiceRateSelect" aria-label="পড়ার গতি">
+            <option value="0.85">০.৮৫x</option>
+            <option value="1" selected>১.০x</option>
+            <option value="1.15">১.১৫x</option>
+          </select>
+          <div class="tool-group">
+            <button id="fontDownBtn" type="button">A-</button>
+            <button id="fontResetBtn" type="button">A</button>
+            <button id="fontUpBtn" type="button">A+</button>
+          </div>
+          <select id="transitionSelect" aria-label="ট্রানজিশন">
+            <option value="cube3d">3D Depth</option>
+            <option value="flip">3D Flip</option>
+            <option value="zoom">Zoom</option>
+            <option value="slide">Slide</option>
+            <option value="chalk">Rise</option>
+          </select>
+          <button id="replayAnimBtn" type="button">Replay</button>
+          <button id="openTutorBtn" type="button" class="accent-btn">ERC-YAN শিক্ষক AI</button>
+          <button id="lockAppTopBtn" type="button">লক</button>
+          <button id="ownerTriggerTop" type="button">ওনার</button>
+        </div>
+      </header>
+
+      <div id="voiceWarningBanner" class="voice-warn hidden"></div>
+
+      <article id="slideViewport" class="slide-viewport"></article>
+
+      <footer class="bottombar">
+        <button id="prevSlideBtn" type="button">← পূর্ববর্তী</button>
+        <div>
+          <span id="slideCounter">১ / ১৮</span>
+          <span class="page-watermark">MADE BY ERC-YAN</span>
+        </div>
+        <button id="nextSlideBtn" type="button">পরবর্তী →</button>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ERC-YAN শিক্ষক AI ড্রয়ার -->
+  <aside id="tutorDrawer" class="tutor-drawer hidden">
+    <div class="tutor-header">
+      <div>
+        <strong>ERC-YAN শিক্ষক AI</strong>
+        <div id="aiBrainStat" style="font-size:0.74rem;color:var(--accent-cyan);">বাংলা ব্যাখ্যা • ছবি যাচাই • সেলফ-লার্নিং</div>
+      </div>
+      <div class="tutor-head-actions">
+        <button id="tutorSpeakToggle" type="button">অডিও: চালু</button>
+        <button id="closeTutorBtn" type="button">✕</button>
+      </div>
+    </div>
+    <div class="tutor-tabs">
+      <button type="button" class="t-tab active" data-tab="ask">প্রশ্নোত্তর</button>
+      <button type="button" class="t-tab" data-tab="verify">ছবি / উত্তর যাচাই</button>
+      <button type="button" class="t-tab" data-tab="teach">নোট শেখান</button>
+    </div>
+
+    <div id="tabAsk" class="tutor-panel">
+      <div id="tutorMessages" class="tutor-messages"></div>
+      <div id="tutorChips" class="tutor-quick-chips"></div>
+      <form id="tutorForm" class="tutor-form">
+        <input type="text" id="tutorInput" placeholder="কোষ রসায়নের যেকোনো প্রশ্ন লিখুন..." required />
+        <button type="submit">জিজ্ঞাসা</button>
+      </form>
+    </div>
+
+    <div id="tabVerify" class="tutor-panel hidden">
+      <div class="verify-box">
+        <label>টপিক নির্বাচন করুন:</label>
+        <select id="verifyTopicSelect"></select>
+        <label>খাতার লেখা/চিত্রের ছবি আপলোড করুন (স্বয়ংক্রিয় রিসাইজ):</label>
+        <input type="file" id="answerPhotoInput" accept="image/*" />
+        <div id="photoPreviewWrap" class="photo-preview hidden">
+          <img id="photoPreviewImg" alt="উত্তরপত্র" />
+          <div id="photoMetaLine" style="font-size:0.76rem;color:var(--accent-cyan);margin-top:4px;"></div>
+        </div>
+        <label>আপনার লেখা উত্তরটি এখানে লিখুন:</label>
+        <textarea id="studentWrittenText" rows="3" placeholder="খাতার মূল কথা লিখুন বা ছবি যুক্ত করে যাচাই করুন..."></textarea>
+        <button id="runVerifyBtn" type="button" class="accent-btn full-w">উত্তর যাচাই করুন</button>
+        <div id="verifyResult"></div>
+      </div>
+    </div>
+
+    <div id="tabTeach" class="tutor-panel hidden">
+      <div class="verify-box">
+        <label>মূল শব্দ (Keywords):</label>
+        <input type="text" id="teachKeywords" placeholder="যেমন: হায়ালুরোনিক অ্যাসিড" />
+        <label>নির্ভুল বাংলা ব্যাখ্যা:</label>
+        <textarea id="teachAnswer" rows="4" placeholder="ব্যাখ্যা লিখুন..."></textarea>
+        <button id="saveTeachBtn" type="button" class="accent-btn full-w">AI মেমোরিতে সংরক্ষণ করুন</button>
+        <div id="teachStatus" class="success-msg"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const FIREBASE_CONFIG = { apiKey: "", authDomain: "", databaseURL: "", projectId: "", storageBucket: "", messagingSenderId: "", appId: "" };
+    const hasFirebase = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL);
+    let db = null;
+    if (hasFirebase) { try { db = getDatabase(initializeApp(FIREBASE_CONFIG)); } catch (_) {} }
+
+    window.ERC_CLOUD = {
+      isConnected: () => Boolean(db),
+      subscribeConfig(cb) { if (db) onValue(ref(db, "erc_yan_ch3_config"), (s) => { if (s.exists()) cb(s.val()); }); },
+      async saveConfig(patch) {
+        if (!db) return false;
+        const s = await get(ref(db, "erc_yan_ch3_config"));
+        await set(ref(db, "erc_yan_ch3_config"), { ...(s.exists() ? s.val() : {}), ...patch, updatedAt: Date.now() });
+        return true;
+      },
+      async pushLearned(entry) { if (!db) return false; await set(ref(db, "erc_yan_ch3_learned/" + entry.id), entry); return true; },
+      subscribeLearned(cb) { if (db) onValue(ref(db, "erc_yan_ch3_learned"), (s) => { if (s.exists()) cb(Object.values(s.val())); }); }
+    };
+    window.dispatchEvent(new Event("erc-cloud-ready"));
+  </script>
+
+  <script>
+  (function () {
+    const BASE_CHAPTERS = Array.isArray(window.ERC_CHAPTERS) ? window.ERC_CHAPTERS : [];
+    const SQ_BANK = Array.isArray(window.ERC_SQ_BANK) ? window.ERC_SQ_BANK : [];
+    const CQ_BANK = Array.isArray(window.ERC_CQ_BANK) ? window.ERC_CQ_BANK : [];
+    const MCQ_BANK = Array.isArray(window.ERC_MCQ_BANK) ? window.ERC_MCQ_BANK : [];
+
+    const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    const CHAPTERS = [
+      ...BASE_CHAPTERS,
+      { id: "c13", idType: "sq", title: "১৩. বোর্ড ক ও খ প্রশ্নব্যাংক (SQ)", boards: ["সকল বোর্ড '১৫–'১৯"], badge: `${toBn(SQ_BANK.length)}টি প্রশ্ন`, svg: "", lab: "", html: "" },
+      { id: "c14", idType: "cq", title: "১৪. পূর্ণাঙ্গ বোর্ড সৃজনশীল (CQ)", boards: ["সকল বোর্ড '১৫–'১৯"], badge: `${toBn(CQ_BANK.length)}টি CQ`, svg: "", lab: "", html: "" },
+      { id: "c15", idType: "mcq_med", title: "১৫. মেডিকেল ভর্তি মডেল টেস্ট", boards: ["মেডিকেল নিয়ম"], badge: "৩০ প্রশ্ন • ২০ মিনিট • -০.২৫", svg: "", lab: "", html: "" },
+      { id: "c16", idType: "mcq_board", title: "১৬. এইচএসসি বোর্ড মডেল টেস্ট", boards: ["বোর্ড নিয়ম"], badge: "২৫ প্রশ্ন • ২৫ মিনিট • ০ নেগেটিভ", svg: "", lab: "", html: "" },
+      { id: "c17", idType: "mcq_bank", title: "১৭. সম্পূর্ণ MCQ ব্যাংক ও ভুল রিভিশন", boards: ["বোর্ড ও মেডিকেল"], badge: `${toBn(MCQ_BANK.length)}টি MCQ`, svg: "", lab: "", html: "" },
+      { id: "c18", idType: "bookmarks", title: "১৮. বুকমার্ক রিভিশন লিস্ট", boards: ["সংরক্ষিত"], badge: "দ্রুত রিভিশন", svg: "", lab: "", html: "" }
+    ];
+
+    // ১. পাসওয়ার্ড সিস্টেম (প্রতিবার খোলার সময় পাসওয়ার্ড বাধ্যতামূলক)
+    const DEFAULT_PASS = "ERC2026", DEFAULT_PIN = "ERC-ADMIN-99";
+    const CFG_KEY = "erc_yan_ch3_pass_cfg_v5", READ_KEY = "erc_yan_ch3_read_v5", LEARNED_KEY = "erc_yan_ch3_learned_v5", STATS_KEY = "erc_yan_ch3_stats_v5", VISION_KEY = "erc_yan_ch3_vision_key_v5";
+
+    let isUnlocked = false;
+    let appCfg = {
+      studentPass: DEFAULT_PASS,
+      ownerPin: DEFAULT_PIN,
+      notice: "অধ্যয়ন শুরু করতে অনুমোদিত স্টুডেন্ট পাসওয়ার্ড দিন।",
+      frozen: false
+    };
+
+    function loadPassCfg() {
+      try {
+        const raw = localStorage.getItem(CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appCfg = {
+            studentPass: String(parsed.studentPass || DEFAULT_PASS),
+            ownerPin: String(parsed.ownerPin || DEFAULT_PIN),
+            notice: String(parsed.notice || "অধ্যয়ন শুরু করতে অনুমোদিত স্টুডেন্ট পাসওয়ার্ড দিন।"),
+            frozen: Boolean(parsed.frozen)
+          };
+        }
+      } catch (_) {}
+    }
+
+    function savePassCfg() {
+      try { localStorage.setItem(CFG_KEY, JSON.stringify(appCfg)); } catch (_) {}
+    }
+
+    function syncLockScreen() {
+      const ls = document.getElementById("lockScreen");
+      const app = document.getElementById("appShell");
+      const noticeEl = document.getElementById("lockNotice");
+      const errEl = document.getElementById("lockError");
+      if (noticeEl) noticeEl.textContent = appCfg.notice;
+
+      if (appCfg.frozen) {
+        isUnlocked = false;
+        ls.classList.remove("hidden");
+        app.classList.add("hidden");
+        errEl.textContent = "প্ল্যাটফর্মটি সাময়িকভাবে ফ্রিজ করা হয়েছে।";
+        return;
+      }
+
+      if (isUnlocked) {
+        ls.classList.add("hidden");
+        app.classList.remove("hidden");
+        renderCurrentSlide();
+      } else {
+        ls.classList.remove("hidden");
+        app.classList.add("hidden");
+      }
+    }
+
+    function submitStudentPass() {
+      const inp = document.getElementById("studentPassInput");
+      const errEl = document.getElementById("lockError");
+      const val = (inp.value || "").trim();
+
+      if (appCfg.frozen) {
+        errEl.textContent = "প্ল্যাটফর্মটি সাময়িকভাবে ফ্রিজ করা হয়েছে।";
+        return;
+      }
+      if (!val) {
+        errEl.textContent = "অনুগ্রহ করে পাসওয়ার্ড লিখুন।";
+        return;
+      }
+      if (val === appCfg.studentPass) {
+        isUnlocked = true;
+        errEl.textContent = "";
+        inp.value = "";
+        syncLockScreen();
+      } else {
+        isUnlocked = false;
+        errEl.textContent = "ভুল পাসওয়ার্ড! অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।";
+        const lc = document.getElementById("lockCard");
+        lc.classList.remove("shake-card");
+        void lc.offsetWidth;
+        lc.classList.add("shake-card");
+      }
+    }
+
+    // ২. হার্ডওয়্যার স্পেক ইঞ্জিন ও ব্যাকগ্রাউন্ড 3D
+    const SPEC_KEY = "erc_yan_ch3_spec_v5";
+    let specPref = localStorage.getItem(SPEC_KEY) || "auto", tabVisible = !document.hidden, bgRaf = null;
+
+    function detectTier() {
+      const c = navigator.hardwareConcurrency || 4, r = navigator.deviceMemory || 4;
+      const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches || r <= 2 || c <= 2) return "lite";
+      if (mob && (r <= 4 || c <= 4)) return "balanced";
+      return (!mob && c >= 6 && r >= 8) ? "ultra" : (mob ? "balanced" : "ultra");
+    }
+    function getSpecProfile() {
+      const t = specPref === "auto" ? detectTier() : specPref;
+      if (t === "ultra") return { tier: t, maxDPR: 2.0, fps: 60, bgNodes: 34, bg3D: true, stagger: true };
+      if (t === "balanced") return { tier: t, maxDPR: 1.5, fps: 38, bgNodes: 16, bg3D: true, stagger: true };
+      return { tier: t, maxDPR: 1.0, fps: 24, bgNodes: 0, bg3D: false, stagger: false };
+    }
+    function syncBg3D() {
+      if (bgRaf) { cancelAnimationFrame(bgRaf); bgRaf = null; }
+      let c = document.getElementById("bg3DCanvas");
+      const p = getSpecProfile();
+      if (!p.bg3D || p.bgNodes <= 0) { if (c) c.style.display = "none"; return; }
+      if (!c) { c = document.createElement("canvas"); c.id = "bg3DCanvas"; document.body.prepend(c); }
+      c.style.display = "block"; c.width = window.innerWidth; c.height = window.innerHeight;
+      const ctx = c.getContext("2d");
+      const pts = Array.from({ length: p.bgNodes }, () => ({ x: (Math.random() - 0.5) * 860, y: (Math.random() - 0.5) * 560, z: (Math.random() - 0.5) * 340 }));
+      let ang = 0, last = 0;
+      function loop(now) {
+        if (tabVisible && now - last >= 1000 / Math.min(p.fps, 35)) {
+          last = now; ang += 0.002; ctx.clearRect(0, 0, c.width, c.height);
+          const pr = pts.map((n) => {
+            const x1 = n.x * Math.cos(ang) - n.z * Math.sin(ang), z1 = n.x * Math.sin(ang) + n.z * Math.cos(ang);
+            const f = 520 / (520 + z1); return { x: c.width / 2 + x1 * f, y: c.height / 2 + n.y * f, s: f };
+          });
+          ctx.strokeStyle = "rgba(34,211,238,0.09)"; ctx.lineWidth = 1;
+          for (let i = 0; i < pr.length; i++) {
+            for (let j = i + 1; j < pr.length; j++) if (Math.hypot(pr[i].x - pr[j].x, pr[i].y - pr[j].y) < 150) { ctx.beginPath(); ctx.moveTo(pr[i].x, pr[i].y); ctx.lineTo(pr[j].x, pr[j].y); ctx.stroke(); }
+            ctx.beginPath(); ctx.arc(pr[i].x, pr[i].y, 2 * pr[i].s, 0, Math.PI * 2); ctx.fillStyle = "rgba(16,185,129,0.42)"; ctx.fill();
+          }
+        }
+        bgRaf = requestAnimationFrame(loop);
+      }
+      bgRaf = requestAnimationFrame(loop);
+    }
+    function syncSpecUI() {
+      const p = getSpecProfile();
+      document.body.classList.remove("perf-ultra", "perf-balanced", "perf-lite");
+      document.body.classList.add("perf-" + p.tier);
+      document.getElementById("specTierSelect").value = specPref;
+      document.getElementById("specHudBadge").textContent = `Spec: ${p.tier.toUpperCase()}`;
+      syncBg3D();
+    }
+
+    // ৩. বাংলা ভয়েস রিডার
+    const ERC_VOICE = (() => {
+      let chunks = [], idx = 0, playing = false, autoTutor = true;
+      let voice = null, checked = false, sessionId = 0, watchdogTimer = null;
+
+      function clearWatchdog() { if (watchdogTimer) { clearTimeout(watchdogTimer); watchdogTimer = null; } }
+      function pickVoice() {
+        if (!("speechSynthesis" in window)) return null;
+        const vs = window.speechSynthesis.getVoices() || [];
+        if (vs.length > 0) checked = true;
+        voice = vs.find((v) => /^(bn[-_](bd|in))$/i.test(v.lang))
+          || vs.find((v) => /^bn/i.test(v.lang))
+          || vs.find((v) => /bangla|bengali/i.test(v.name)) || null;
+        return voice;
+      }
+      if ("speechSynthesis" in window) { pickVoice(); window.speechSynthesis.onvoiceschanged = pickVoice; }
+
+      const BN_DIGITS = { "0": "শূন্য", "1": "এক", "2": "দুই", "3": "তিন", "4": "চার", "5": "পাঁচ", "6": "ছয়", "7": "সাত", "8": "আট", "9": "নয়", "০": "শূন্য", "১": "এক", "২": "দুই", "৩": "তিন", "৪": "চার", "৫": "পাঁচ", "৬": "ছয়", "৭": "সাত", "৮": "আট", "৯": "নয়" };
+      function bnMap(raw) {
+        return String(raw || "")
+          .replace(/MADE BY ERC-YAN/gi, "")
+          .replace(/C₆H₁₂O₆|C6H12O6/g, "সি সিক্স এইচ টুয়েলভ ও সিক্স")
+          .replace(/C₁₂H₂₂O₁₁|C12H22O11/g, "সি টুয়েলভ এইচ টুয়েন্টি টু ও ইলেভেন")
+          .replace(/C₅H₁₀O₅|C5H10O5/g, "সি ফাইভ এইচ টেন ও ফাইভ")
+          .replace(/C₅H₁₀O₄|C5H10O4/g, "সি ফাইভ এইচ টেন ও ফোর")
+          .replace(/Cu²⁺|Cu2\+/g, "কপার টু প্লাস আয়ন")
+          .replace(/Cu₂O|Cu2O/g, "কিউপ্রাস অক্সাইড")
+          .replace(/-COOH/g, "কার্বোক্সিল গ্রুপ").replace(/-NH₂|-NH2/g, "অ্যামিনো গ্রুপ")
+          .replace(/-CHO/g, "অ্যালডিহাইড গ্রুপ").replace(/>C=O/g, "কিটোন গ্রুপ").replace(/-OH/g, "হাইড্রোক্সিল গ্রুপ")
+          .replace(/H₂O|H2O/g, "পানি").replace(/CO₂|CO2/g, "কার্বন ডাই অক্সাইড")
+          .replace(/mg\/dl/gi, "মিলিগ্রাম পার ডেসিলিটার").replace(/α/g, "আলফা ").replace(/β/g, "বিটা ")
+          .replace(/\b(DNA|RNA|ATP|ADP|NAD|FAD|LDL|HDL|IUB|HSC|NCTB|SQ|CQ|MCQ)\b/gi, (m) => m.split("").map((ch) => BN_DIGITS[ch] || ch).join(" "))
+          .replace(/\s+/g, " ").trim();
+      }
+      function setBtn(isPlaying) { const b = document.getElementById("readSlideBtn"); if (b) b.textContent = isPlaying ? "থামান (বাংলা)" : "শুনুন (বাংলা)"; }
+      function setWarn(msg) { const w = document.getElementById("voiceWarningBanner"); if (!w) return; w.textContent = msg || ""; w.classList.toggle("hidden", !msg); }
+      function stop() { sessionId++; playing = false; chunks = []; idx = 0; clearWatchdog(); if ("speechSynthesis" in window) try { window.speechSynthesis.cancel(); } catch (_) {} setBtn(false); }
+      function nextChunk(mySession) {
+        if (!playing || mySession !== sessionId) return;
+        if (idx >= chunks.length) { stop(); return; }
+        clearWatchdog();
+        const textPart = chunks[idx];
+        const u = new SpeechSynthesisUtterance(textPart);
+        u.lang = "bn-BD";
+        const rate = Number(document.getElementById("voiceRateSelect")?.value || 1);
+        u.rate = Number.isFinite(rate) ? Math.min(1.5, Math.max(0.6, rate)) : 1;
+        const v = voice || pickVoice();
+        if (v) u.voice = v;
+        watchdogTimer = setTimeout(() => { if (playing && mySession === sessionId) { idx++; nextChunk(mySession); } }, Math.max(3000, Math.min(14000, (textPart.length * 100) / u.rate)));
+        u.onend = () => { if (playing && mySession === sessionId) { clearWatchdog(); idx++; setTimeout(() => nextChunk(mySession), 45); } };
+        u.onerror = () => { if (playing && mySession === sessionId) { clearWatchdog(); idx++; setTimeout(() => nextChunk(mySession), 60); } };
+        try { window.speechSynthesis.speak(u); if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (_) { stop(); }
+      }
+      function speak(raw) {
+        if (!("speechSynthesis" in window)) { setWarn("ব্রাউজার বাংলা ভয়েস সাপোর্ট করে না।"); return; }
+        stop(); const clean = bnMap(raw); if (!clean) return;
+        const v = pickVoice();
+        if (!v && checked) { setWarn("ডিভাইসে বাংলা (bn-BD / Bengali) ভয়েস প্যাক ইনস্টল নেই। সেটিংস থেকে বাংলা ভয়েস ডাউনলোড করুন।"); return; }
+        setWarn("");
+        const parts = clean.match(/[^।?!\n]+[।?!\n]*/g) || [clean];
+        const out = []; let cur = "";
+        for (const p of parts) { const s = p.trim(); if (!s) continue; if ((cur + " " + s).length > 150) { if (cur) out.push(cur); cur = s; } else cur = cur ? cur + " " + s : s; }
+        if (cur) out.push(cur);
+        const mySession = ++sessionId; chunks = out; idx = 0; playing = true; setBtn(true);
+        setTimeout(() => nextChunk(mySession), 60);
+      }
+      return { speak, stop, toggleEl: (el) => playing ? stop() : (el && speak(el.innerText)), isAutoTutor: () => autoTutor, toggleAutoTutor: () => { autoTutor = !autoTutor; if (!autoTutor) stop(); return autoTutor; } };
+    })();
+    window.ERC_VOICE = ERC_VOICE;
+
+    // ৪. ডুয়াল মডেল টেস্ট, পেজিনেশন ও বুকমার্ক
+    const EXAM_KEYS = { medSeen: "erc_med_seen_v5", brdSeen: "erc_brd_seen_v5", wrong: "erc_wrong_v5", bm: "erc_bm_v5" };
+    let curIdx = 0, readSet = new Set(JSON.parse(localStorage.getItem(READ_KEY) || "[]"));
+    let examTimer = null, examState = null, examReport = null;
+    let sqCat = "সব", sqPage = 1, cqCat = "সব", cqPage = 1, mcqCat = "সব", mcqPage = 1, mcqMode = "all";
+
+    const getArr = (k) => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (_) { return []; } };
+    const setArr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+    const shuffle = (a) => { const x = [...a]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+    const fmtClock = (sec) => { const s = Math.max(0, sec); return `${toBn(String(Math.floor(s / 60)).padStart(2, "0"))}:${toBn(String(s % 60).padStart(2, "0"))}`; };
+    const stopExamTimer = () => { if (examTimer) { clearInterval(examTimer); examTimer = null; } };
+
+    function drawUnique(count, poolKey) {
+      const n = Math.min(count, MCQ_BANK.length);
+      let seen = getArr(poolKey).filter((i) => i >= 0 && i < MCQ_BANK.length);
+      const all = Array.from({ length: MCQ_BANK.length }, (_, i) => i), unseen = all.filter((i) => !seen.includes(i));
+      let pick = [];
+      if (unseen.length >= n) { pick = shuffle(unseen).slice(0, n); seen = [...seen, ...pick]; }
+      else { const p1 = shuffle(unseen), p2 = shuffle(all.filter((i) => !p1.includes(i))).slice(0, n - p1.length); pick = [...p1, ...p2]; seen = [...p2]; }
+      setArr(poolKey, seen);
+      return pick.map((id) => ({ id, row: MCQ_BANK[id] }));
+    }
+
+    function beginExam(modeType) {
+      stopExamTimer(); examReport = null;
+      const isMed = modeType === "medical";
+      const cfg = isMed ? { type: "medical", title: "মেডিকেল ভর্তি মডেল টেস্ট (অফিশিয়াল নিয়ম)", qCount: 30, sec: 20 * 60, neg: 0.25, pool: EXAM_KEYS.medSeen }
+                        : { type: "board", title: "এইচএসসি বোর্ড মডেল টেস্ট", qCount: 25, sec: 25 * 60, neg: 0, pool: EXAM_KEYS.brdSeen };
+      examState = { ...cfg, items: drawUnique(cfg.qCount, cfg.pool), ans: {}, flags: new Set(), left: cfg.sec, done: false };
+      examTimer = setInterval(() => {
+        if (!examState || examState.done) { stopExamTimer(); return; }
+        examState.left--;
+        const clk = document.getElementById("liveExamClock"); if (clk) clk.textContent = fmtClock(examState.left);
+        if (examState.left <= 0) { finishExam(); renderCurrentSlide(); }
+      }, 1000);
+      renderCurrentSlide();
+    }
+
+    const gradeLabel = (p) => p >= 80 ? "A+" : p >= 70 ? "A" : p >= 60 ? "A-" : p >= 50 ? "B" : p >= 40 ? "C" : p >= 33 ? "D" : "F";
+
+    function finishExam() {
+      if (!examState) return;
+      stopExamTimer(); examState.done = true;
+      let ok = 0, bad = 0, skip = 0; const wrongArr = getArr(EXAM_KEYS.wrong);
+      examState.items.forEach((it, sIdx) => {
+        const rightIdx = it.row[3], pick = examState.ans[sIdx];
+        if (pick === undefined) skip++;
+        else if (pick === rightIdx) { ok++; setArr(EXAM_KEYS.wrong, wrongArr.filter((x) => x !== it.id)); }
+        else { bad++; if (!wrongArr.includes(it.id)) wrongArr.push(it.id); }
+      });
+      setArr(EXAM_KEYS.wrong, wrongArr);
+      const pen = Number((bad * examState.neg).toFixed(2)), score = Number((ok - pen).toFixed(2));
+      const att = ok + bad, acc = att > 0 ? Math.round((ok / att) * 100) : 0, pct = Math.max(0, Math.round((score / examState.items.length) * 100));
+      examReport = {
+        type: examState.type, title: examState.title, total: examState.items.length, ok, bad, skip, pen, score, acc, pct,
+        summary: examState.type === "medical" ? `নেট স্কোর: ${toBn(score)} / ${toBn(examState.items.length)} (ভুল প্রতি -০.২৫)` : `বোর্ড গ্রেড: ${gradeLabel(pct)} (${toBn(pct)}%)`
+      };
+    }
+
+    const hasBm = (k, id) => getArr(EXAM_KEYS.bm).includes(`${k}:${id}`);
+    function toggleBm(k, id) { const key = `${k}:${id}`, arr = getArr(EXAM_KEYS.bm); setArr(EXAM_KEYS.bm, arr.includes(key) ? arr.filter((x) => x !== key) : [...arr, key]); renderCurrentSlide(); }
+
+    // ৫. স্লাইড রেন্ডারার
+    function renderCurrentSlide() {
+      stopExamTimer(); ERC_VOICE.stop(); window.ERC_LABS?.cleanupAll?.();
+      const ch = CHAPTERS[curIdx];
+      readSet.add(ch.id); try { localStorage.setItem(READ_KEY, JSON.stringify([...readSet])); } catch (_) {}
+      const pct = Math.round((readSet.size / CHAPTERS.length) * 100);
+      document.getElementById("readPctText").textContent = `${toBn(pct)}%`;
+      document.getElementById("readProgressBar").style.width = `${pct}%`;
+
+      document.querySelectorAll(".nav-item").forEach((n, i) => n.classList.toggle("active", i === curIdx));
+      document.getElementById("currentTopicTitle").textContent = ch.title;
+      document.getElementById("slideCounter").textContent = `${toBn(curIdx + 1)} / ${toBn(CHAPTERS.length)}`;
+
+      const vp = document.getElementById("slideViewport");
+      let bodyHtml = ch.html || "";
+
+      if (ch.idType === "sq") {
+        const cats = ["সব", "কার্বোহাইড্রেট", "প্রোটিন", "লিপিড", "এনজাইম"];
+        const list = sqCat === "সব" ? SQ_BANK : SQ_BANK.filter((x) => x.cat === sqCat);
+        const totalP = Math.max(1, Math.ceil(list.length / 20)); sqPage = Math.min(sqPage, totalP);
+        const slice = list.slice((sqPage - 1) * 20, sqPage * 20);
+        bodyHtml = `
+          <div class="filter-bar">${cats.map((c) => `<button type="button" class="sq-f ${sqCat === c ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}</div>
+          ${slice.map((s) => `<details class="qa-card"><summary><span class="tag-pill">${esc(s.type)} • ${esc(s.board)}</span> &nbsp; ${esc(s.q)}</summary><div class="qa-ans">${esc(s.ans)}<div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(s.q + '। উত্তর: ' + s.ans)})">বাংলায় শুনুন</button><button type="button" class="mini-act bm-btn ${hasBm("sq", s.id) ? "saved" : ""}" data-bm="sq:${s.id}">${hasBm("sq", s.id) ? "★ বুকমার্কড" : "☆ বুকমার্ক"}</button></div></div></details>`).join("")}
+          <div class="pager-bar"><button type="button" id="sqPrev" ${sqPage <= 1 ? "disabled" : ""}>← পূর্ববর্তী ২০</button><span>পৃষ্ঠা ${toBn(sqPage)} / ${toBn(totalP)} (মোট ${toBn(list.length)})</span><button type="button" id="sqNext" ${sqPage >= totalP ? "disabled" : ""}>পরবর্তী ২০ →</button></div>`;
+      }
+
+      if (ch.idType === "cq") {
+        const cats = ["সব", "কার্বোহাইড্রেট", "প্রোটিন", "লিপিড", "এনজাইম"];
+        const list = cqCat === "সব" ? CQ_BANK : CQ_BANK.filter((x) => x.cat === cqCat);
+        const totalP = Math.max(1, Math.ceil(list.length / 20)); cqPage = Math.min(cqPage, totalP);
+        const slice = list.slice((cqPage - 1) * 20, cqPage * 20);
+        bodyHtml = `
+          <div class="filter-bar">${cats.map((c) => `<button type="button" class="cq-f ${cqCat === c ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}</div>
+          ${slice.map((item) => `
+            <article class="cq-card">
+              <div class="card-top-meta"><span class="tag-pill">CQ #${toBn(item.id)} • ${esc(item.board)}</span><button type="button" class="mini-act bm-btn ${hasBm("cq", item.id) ? "saved" : ""}" data-bm="cq:${item.id}">${hasBm("cq", item.id) ? "★ বুকমার্কড" : "☆ বুকমার্ক"}</button></div>
+              <div class="cq-stem"><strong>উদ্দীপক:</strong> ${esc(item.stem)}</div>
+              ${item.diagramId ? (window.ERC_DIAGRAMS?.get(item.diagramId) || "") : ""}
+              <div class="cq-part"><strong>ক.</strong> ${esc(item.q.k)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.k)}</span></div>
+              <div class="cq-part"><strong>খ.</strong> ${esc(item.q.kh)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.kh)}</span></div>
+              <div class="cq-part"><strong>গ.</strong> ${esc(item.q.g)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.g)}</span></div>
+              <div class="cq-part"><strong>ঘ.</strong> ${esc(item.q.gh)}<br/><span style="color:#a7f3d0;"><strong>উত্তর:</strong> ${esc(item.ans.gh)}</span></div>
+              <div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(item.stem + '। গ নম্বর উত্তর: ' + item.ans.g + '। ঘ নম্বর উত্তর: ' + item.ans.gh)})">গ ও ঘ উত্তর বাংলায় শুনুন</button></div>
+            </article>`).join("")}
+          <div class="pager-bar"><button type="button" id="cqPrev" ${cqPage <= 1 ? "disabled" : ""}>← পূর্ববর্তী</button><span>পৃষ্ঠা ${toBn(cqPage)} / ${toBn(totalP)}</span><button type="button" id="cqNext" ${cqPage >= totalP ? "disabled" : ""}>পরবর্তী →</button></div>`;
+      }
+
+      if (ch.idType === "mcq_med" || ch.idType === "mcq_board") {
+        const targetType = ch.idType === "mcq_med" ? "medical" : "board";
+        const isCurrent = examState && examState.type === targetType;
+        bodyHtml = `<div class="exam-banner"><div><strong>${targetType === "medical" ? "মেডিকেল ভর্তি নিয়ম: প্রতিটি সঠিক +১.০, ভুল -০.২৫, উত্তর না দিলে ০।" : "এইচএসসি বোর্ড নিয়ম: প্রতিটি সঠিক +১.০, ভুল ০ নেগেটিভ, শেষে A+ থেকে F গ্রেড।"}</strong></div><button type="button" id="startExamBtn" class="accent-btn">${targetType === "medical" ? "নতুন মেডিকেল টেস্ট শুরু (৩০ প্রশ্ন / ২০ মি.)" : "নতুন বোর্ড টেস্ট শুরু (২৫ প্রশ্ন / ২৫ মি.)"}</button></div>`;
+
+        if (examReport && examReport.type === targetType) {
+          bodyHtml += `<div class="result-box"><h3 style="margin:0 0 8px;color:var(--accent-emerald);">${esc(examReport.title)} — রেজাল্ট শিট</h3><div style="font-size:1.1rem;font-weight:700;color:var(--accent-amber);">${esc(examReport.summary)}</div><div class="stat-row"><div class="stat-card"><span>সঠিক</span><strong>${toBn(examReport.ok)}</strong></div><div class="stat-card"><span>ভুল</span><strong style="color:var(--accent-rose);">${toBn(examReport.bad)}</strong></div><div class="stat-card"><span>বাদ</span><strong>${toBn(examReport.skip)}</strong></div><div class="stat-card"><span>নেগেটিভ কাটা</span><strong>-${toBn(examReport.pen)}</strong></div><div class="stat-card"><span>অ্যাকুরেসি</span><strong>${toBn(examReport.acc)}%</strong></div></div></div>`;
+        }
+        if (isCurrent) {
+          bodyHtml += `
+            <div class="exam-banner"><div><strong>${esc(examState.title)}</strong> • উত্তর: ${toBn(Object.keys(examState.ans).length)} / ${toBn(examState.items.length)}</div><div style="display:flex;gap:10px;align-items:center;"><span id="liveExamClock" class="exam-clock">${fmtClock(examState.left)}</span>${!examState.done ? `<button type="button" id="submitExamBtn" class="accent-btn">সাবমিট করুন</button>` : ""}</div></div>
+            <div class="q-grid">${examState.items.map((_, i) => `<button type="button" class="q-dot ${examState.ans[i] !== undefined ? "answered" : ""} ${examState.flags.has(i) ? "flagged" : ""}" data-jump="${i}">${toBn(i + 1)}</button>`).join("")}</div>
+            ${examState.items.map((it, sIdx) => {
+              const [, qText, opts, rightIdx, exp, src] = it.row, picked = examState.ans[sIdx];
+              return `<div id="exQ-${sIdx}" class="mcq-card"><div class="card-top-meta"><span class="tag-pill">প্রশ্ন ${toBn(sIdx + 1)} • ${esc(src)}</span><button type="button" class="mini-act flag-btn" data-fl="${sIdx}">${examState.flags.has(sIdx) ? "⚑ ফ্ল্যাগড" : "⚐ ফ্ল্যাগ"}</button></div><div><strong>${esc(qText)}</strong></div><div class="mcq-opts">${opts.map((o, oIdx) => { let cls = "opt-btn"; if (!examState.done && picked === oIdx) cls += " picked"; if (examState.done) { if (oIdx === rightIdx) cls += " correct"; else if (picked === oIdx) cls += " wrong"; } return `<button type="button" class="${cls}" data-s="${sIdx}" data-o="${oIdx}" ${examState.done ? "disabled" : ""}>${esc(o)}</button>`; }).join("")}</div>${examState.done ? `<div class="mcq-exp"><strong>ব্যাখ্যা:</strong> ${esc(exp)}</div>` : ""}</div>`;
+            }).join("")}`;
+        }
+      }
+
+      if (ch.idType === "mcq_bank") {
+        const cats = ["সব", "কার্বোহাইড্রেট", "প্রোটিন", "লিপিড", "এনজাইম"], wrongIds = getArr(EXAM_KEYS.wrong);
+        let pool = MCQ_BANK.map((row, id) => ({ id, row }));
+        if (mcqMode === "wrong") pool = pool.filter((x) => wrongIds.includes(x.id));
+        if (mcqCat !== "সব") pool = pool.filter((x) => x.row[0] === mcqCat);
+        const totalP = Math.max(1, Math.ceil(pool.length / 20)); mcqPage = Math.min(mcqPage, totalP);
+        const slice = pool.slice((mcqPage - 1) * 20, mcqPage * 20);
+        bodyHtml = `
+          <div class="filter-bar">${cats.map((c) => `<button type="button" class="mcq-c ${mcqCat === c ? "active" : ""}" data-c="${c}">${c}</button>`).join("")}<button type="button" class="mcq-m ${mcqMode === "all" ? "active" : ""}" data-m="all">সব MCQ (${toBn(MCQ_BANK.length)})</button><button type="button" class="mcq-m ${mcqMode === "wrong" ? "active" : ""}" data-m="wrong">ভুল রিভিশন (${toBn(wrongIds.length)})</button></div>
+          ${slice.length ? slice.map((item, idx) => { const [cat, qText, opts, rightIdx, exp, src] = item.row; return `<div class="mcq-card"><div class="card-top-meta"><span class="tag-pill">${toBn((mcqPage - 1) * 20 + idx + 1)}. ${esc(cat)} • ${esc(src)}</span><button type="button" class="mini-act bm-btn ${hasBm("mcq", item.id) ? "saved" : ""}" data-bm="mcq:${item.id}">${hasBm("mcq", item.id) ? "★ বুকমার্কড" : "☆ বুকমার্ক"}</button></div><div><strong>${esc(qText)}</strong></div><div class="mcq-opts">${opts.map((o, oIdx) => `<button type="button" class="opt-btn bank-opt" data-right="${rightIdx}" data-o="${oIdx}">${esc(o)}</button>`).join("")}</div><div class="mcq-exp hidden"><strong>সঠিক উত্তর ও ব্যাখ্যা:</strong> ${esc(exp)}</div></div>`; }).join("") : `<div class="qa-card">এই ফিল্টারে কোনো প্রশ্ন নেই।</div>`}
+          <div class="pager-bar"><button type="button" id="mcqPrev" ${mcqPage <= 1 ? "disabled" : ""}>← পূর্ববর্তী ২০</button><span>পৃষ্ঠা ${toBn(mcqPage)} / ${toBn(totalP)} (মোট ${toBn(pool.length)})</span><button type="button" id="mcqNext" ${mcqPage >= totalP ? "disabled" : ""}>পরবর্তী ২০ →</button></div>`;
+      }
+
+      if (ch.idType === "bookmarks") {
+        const bms = getArr(EXAM_KEYS.bm);
+        bodyHtml = bms.length ? bms.map((k) => {
+          const [kind, idStr] = k.split(":"), id = Number(idStr);
+          if (kind === "sq") { const s = SQ_BANK.find((x) => x.id === id); return s ? `<div class="qa-card"><strong>[SQ] ${esc(s.q)}</strong><div class="qa-ans">${esc(s.ans)}</div></div>` : ""; }
+          if (kind === "cq") { const c = CQ_BANK.find((x) => x.id === id); return c ? `<div class="cq-card"><strong>[CQ • ${esc(c.board)}] ${esc(c.stem)}</strong><div class="cq-part">গ: ${esc(c.ans.g)}</div><div class="cq-part">ঘ: ${esc(c.ans.gh)}</div></div>` : ""; }
+          const m = MCQ_BANK[id]; return m ? `<div class="mcq-card"><strong>[MCQ • ${esc(m[0])}] ${esc(m[1])}</strong><div class="mcq-exp">উত্তর: <strong>${esc(m[2][m[3]])}</strong> — ${esc(m[4])}</div></div>` : "";
+        }).join("") : `<div class="qa-card">কোনো বুকমার্ক নেই। অনুশীলনের সময় “☆ বুকমার্ক” বাটনে ক্লিক করে এখানে জমিয়ে রাখুন।</div>`;
+      }
+
+      const boardHtml = Array.isArray(ch.boards) && ch.boards.length
+        ? `<div class="board-badges-wrap">${ch.boards.map((b) => `<span class="board-chip">${esc(b)}</span>`).join("")}</div>` : "";
+
+      vp.innerHTML = `
+        <section class="slide-card">
+          <div class="slide-badge"><span>${esc(ch.badge)}</span><span class="wm">MADE BY ERC-YAN</span></div>
+          <div class="title-row"><h2>${esc(ch.title)}</h2>${boardHtml}</div>
+          <div id="slideBodyContent">${bodyHtml}</div>
+          ${ch.svg ? (window.ERC_DIAGRAMS?.get(ch.svg) || "") : ""}
+          ${ch.lab ? `<div id="${ch.lab}" class="mini-lab-mount"></div>` : ""}
+        </section>`;
+
+      bindSlideEvents(vp, ch);
+      const p = getSpecProfile();
+      vp.classList.remove("tr-cube3d", "tr-flip", "tr-zoom", "tr-slide", "tr-chalk"); void vp.offsetWidth;
+      if (p.stagger) {
+        vp.classList.add("tr-" + (document.getElementById("transitionSelect")?.value || "cube3d"));
+        vp.querySelectorAll("#slideBodyContent > *").forEach((el, i) => {
+          el.classList.remove("stagger-item"); void el.offsetWidth;
+          el.style.setProperty("--d", `${Math.min(i * 45, 340)}ms`); el.classList.add("stagger-item");
+        });
+      }
+      if (ch.lab) window.ERC_LABS?.mount(document.getElementById(ch.lab), ch.lab, getSpecProfile, () => tabVisible);
+    }
+
+    function bindSlideEvents(vp, ch) {
+      vp.querySelectorAll("[data-bm]").forEach((b) => b.addEventListener("click", () => { const [k, id] = b.dataset.bm.split(":"); toggleBm(k, Number(id)); }));
+      if (ch.idType === "sq") {
+        vp.querySelectorAll(".sq-f").forEach((b) => b.addEventListener("click", () => { sqCat = b.dataset.c; sqPage = 1; renderCurrentSlide(); }));
+        vp.querySelector("#sqPrev")?.addEventListener("click", () => { sqPage--; renderCurrentSlide(); });
+        vp.querySelector("#sqNext")?.addEventListener("click", () => { sqPage++; renderCurrentSlide(); });
+      }
+      if (ch.idType === "cq") {
+        vp.querySelectorAll(".cq-f").forEach((b) => b.addEventListener("click", () => { cqCat = b.dataset.c; cqPage = 1; renderCurrentSlide(); }));
+        vp.querySelector("#cqPrev")?.addEventListener("click", () => { cqPage--; renderCurrentSlide(); });
+        vp.querySelector("#cqNext")?.addEventListener("click", () => { cqPage++; renderCurrentSlide(); });
+      }
+      if (ch.idType === "mcq_med" || ch.idType === "mcq_board") {
+        const mType = ch.idType === "mcq_med" ? "medical" : "board";
+        vp.querySelector("#startExamBtn")?.addEventListener("click", () => beginExam(mType));
+        vp.querySelector("#submitExamBtn")?.addEventListener("click", () => { finishExam(); renderCurrentSlide(); });
+        vp.querySelectorAll(".q-dot").forEach((d) => d.addEventListener("click", () => document.getElementById("exQ-" + d.dataset.jump)?.scrollIntoView({ behavior: "smooth", block: "center" })));
+        vp.querySelectorAll(".flag-btn").forEach((fb) => fb.addEventListener("click", () => { const idx = Number(fb.dataset.fl); examState.flags.has(idx) ? examState.flags.delete(idx) : examState.flags.add(idx); renderCurrentSlide(); }));
+        vp.querySelectorAll("[data-s]").forEach((ob) => ob.addEventListener("click", () => { if (!examState || examState.done) return; const s = Number(ob.dataset.s), o = Number(ob.dataset.o); if (examState.ans[s] === o) delete examState.ans[s]; else examState.ans[s] = o; renderCurrentSlide(); }));
+      }
+      if (ch.idType === "mcq_bank") {
+        vp.querySelectorAll(".mcq-c").forEach((b) => b.addEventListener("click", () => { mcqCat = b.dataset.c; mcqPage = 1; renderCurrentSlide(); }));
+        vp.querySelectorAll(".mcq-m").forEach((b) => b.addEventListener("click", () => { mcqMode = b.dataset.m; mcqPage = 1; renderCurrentSlide(); }));
+        vp.querySelector("#mcqPrev")?.addEventListener("click", () => { mcqPage--; renderCurrentSlide(); });
+        vp.querySelector("#mcqNext")?.addEventListener("click", () => { mcqPage++; renderCurrentSlide(); });
+        vp.querySelectorAll(".bank-opt").forEach((ob) => ob.addEventListener("click", () => {
+          const card = ob.closest(".mcq-card"), right = Number(ob.dataset.right), picked = Number(ob.dataset.o);
+          card.querySelectorAll(".bank-opt").forEach((x, idx) => { x.disabled = true; if (idx === right) x.classList.add("correct"); else if (idx === picked) x.classList.add("wrong"); });
+          card.querySelector(".mcq-exp")?.classList.remove("hidden");
+        }));
+      }
+    }
+
+    // ৫. ERC-YAN শিক্ষক AI ও ছবি যাচাই
+    const KB = [
+      { kw: ["রাইবোজ", "ডি-অক্সিরাইবোজ", "rna", "dna", "ফারফিউরাল", "লেভুলিনিক"], title: "রাইবোজ বনাম ডি-অক্সিরাইবোজ", s1: "রাইবোজ (C₅H₁₀O₅) RNA ও ATP-এর একক; ডি-অক্সিরাইবোজ (C₅H₁₀O₄) DNA-এর একক।", s2: "২নং কার্বনে অক্সিজেন থাকলে রাইবোজ, না থাকলে ডি-অক্সিরাইবোজ। গাঢ় HCl-এ রাইবোজ ফারফিউরাল ও ডি-অক্সিরাইবোজ লেভুলিনিক অ্যাসিড দেয়।", s3: "রাইবোজের গলনাঙ্ক ৯৫°C।" },
+      { kw: ["সুক্রোজ", "অবিজারক", "১,২", "গ্লাইকোসাইডিক"], title: "সুক্রোজের গঠন ও অবিজারক ধর্ম", s1: "α-D-গ্লুকোজের C-1 ও β-D-ফ্রুক্টোজের C-2 α-1,2 বন্ধনে যুক্ত হয়ে (১ অণু H₂O অপসারণে) সুক্রোজ (গলনাঙ্ক ১৮৮°C) গঠিত হয়।", s2: "কোনো মুক্ত -CHO বা >C=O না থাকায় সুক্রোজ অবিজারক শর্করা।", s3: "ম্যালটোজ α-1,4 এবং সেলোবায়োজ β-1,4।" },
+      { kw: ["স্টার্চ", "সেলুলোজ", "গ্লাইকোজেন", "অ্যামাইলোজ", "আয়োডিন"], title: "স্টার্চ, সেলুলোজ ও গ্লাইকোজেন", s1: "স্টার্চে ২২% অ্যামাইলোজ ও ৭৮% অ্যামাইলোপেকটিন; সেলুলোজ β-D-গ্লুকোজের অশাখ β-1,4 পলিমার।", s2: "আয়োডিনে স্টার্চ গাঢ় নীল, গ্লাইকোজেন লালচে-বেগুনি, সেলুলোজ বর্ণহীন।", s3: "মানুষে সেলুলেজ এনজাইম নেই।" },
+      { kw: ["জুইটার", "অ্যামিনো", "পেপটাইড", "প্রোটিন", "ইনসুলিন"], title: "অ্যামিনো অ্যাসিড, জুইটার আয়ন ও প্রোটিন", s1: "২০ প্রকার অ্যামিনো অ্যাসিড পেপটাইড বন্ধনে (-CO-NH-) যুক্ত হয়ে প্রোটিন (৪.১ kcal/g) গঠন করে।", s2: "জলীয় দ্রবণে -NH₃⁺ ও -COO⁻ একসাথে থাকায় জুইটার আয়ন গঠিত হয়।", s3: "অত্যাবশ্যকীয়: প্রাপ্তবয়স্কে ৮টি, শিশুতে ১০টি।" },
+      { kw: ["কোলেস্টেরল", "hdl", "ldl", "লিপিড", "সিস", "ট্রান্স"], title: "লিপিড ও কোলেস্টেরল (HDL / LDL)", s1: "কোলেস্টেরল ২৭-কার্বন স্টেরল; রক্তে ০.১৫–১.২০%।", s2: "HDL (>40 mg/dl) ভালো, LDL (<100 mg/dl) আদর্শ; মহিলাদের HDL বেশি হওয়ায় হৃদরোগ কম হয়।", s3: "রাবার ৩,০০০–৬,০০০ আইসোপ্রিন এককে গঠিত।" },
+      { kw: ["এনজাইম", "তালা", "induced fit", "কো-এনজাইম", "পেকটিনেজ", "ট্রিপসিন", "ইউরোকাইনেজ"], title: "এনজাইমের ক্রিয়াকৌশল ও ব্যবহার", s1: "প্রোটিনধর্মী জৈব অণুঘটক (ব্যতিক্রম: রাইবোজাইম RNA), পরম তাপমাত্রা ৩৫°C–৪০°C, pH ৬–৯।", s2: "এমিল ফিশার (১৮৯৪) তালা-চাবি এবং কোশল্যান্ড (১৯৫৮) Induced Fit মতবাদ দেন।", s3: "পেকটিনেজ (রস), রেনিন (পনির), ট্রিপসিন (ছানি), ইউরোকাইনেজ (জমাট রক্ত)।" }
+    ];
+    const RUBRICS = [
+      { id: "sucrose", title: "সুক্রোজের গঠন ও অবিজারক হওয়ার কারণ", kws: ["আলফা", "বিটা", "ফ্রুক্টোজ", "১,২", "গ্লাইকোসাইডিক", "অবিজারক"], tip: "α-D-গ্লুকোজ (C-1) ও β-D-ফ্রুক্টোজ (C-2), α-1,2 বন্ধন, -H₂O এবং মুক্ত -CHO/>C=O না থাকা—এই ৪টি মূল কথা লিখুন।" },
+      { id: "peptide", title: "পেপটাইড বন্ধন ও প্রোটিন সংশ্লেষণ", kws: ["কার্বোক্সিল", "অ্যামিনো", "পানি", "পেপটাইড", "৫১"], tip: "-COOH থেকে -OH ও -NH₂ থেকে -H মিলে ১ অণু H₂O অপসারণ ও -CO-NH- বন্ধন উল্লেখ করুন।" },
+      { id: "starch-cell", title: "স্টার্চ বনাম সেলুলোজ পার্থক্য", kws: ["আলফা", "বিটা", "আয়োডিন", "নীল", "সেলুলেজ"], tip: "স্টার্চ α-D-গ্লুকোজ (আয়োডিনে গাঢ় নীল) ও সেলুলোজ β-D-গ্লুকোজ (বর্ণহীন, মানুষে সেলুলেজ নেই)—তুলনা করুন।" },
+      { id: "enzyme", title: "এনজাইমের ক্রিয়াকৌশল ও Induced Fit", kws: ["অ্যাকটিভ", "সাবস্ট্রেট", "ফিশার", "কোশল্যান্ড", "সক্রিয়করণ"], tip: "অ্যাকটিভ সাইটে E-S কমপ্লেক্স, Ea হ্রাস ও ফিশার বনাম কোশল্যান্ডের মতবাদ ব্যাখ্যা করুন।" },
+      { id: "chol", title: "কোলেস্টেরল, HDL ও LDL", kws: ["২৭", "প্লাজমামেমব্রেন", "ldl", "hdl", "থ্রম্বোসিস"], tip: "২৭-কার্বন স্টেরল, LDL বেশি হলে করোনারি থ্রম্বোসিস ও মহিলাদের HDL বেশি হওয়ায় কম ঝুঁকি উল্লেখ করুন।" }
+    ];
+
+    const getLearned = () => { try { return JSON.parse(localStorage.getItem(LEARNED_KEY)) || []; } catch (_) { return []; } };
+    const getStats = () => { try { return JSON.parse(localStorage.getItem(STATS_KEY)) || { qCount: 0, taughtCount: 0 }; } catch (_) { return { qCount: 0, taughtCount: 0 }; } };
+    const updateAiStat = () => { const st = getStats(), ln = getLearned().length; document.getElementById("aiBrainStat").textContent = `বাংলা ব্যাখ্যা • ছবি যাচাই • সেলফ-ট্রেনড (${toBn(st.qCount)} প্রশ্ন, +${toBn(ln)} নোট)`; };
+
+    function askTeacher(query, simple = false) {
+      const q = query.toLowerCase().trim(), tokens = q.split(/[\s,।?!-]+/).filter((t) => t.length > 1);
+      const st = getStats(); st.qCount++; try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (_) {} updateAiStat();
+      const custom = getLearned().find((it) => (it.kws || []).some((k) => q.includes(k.toLowerCase())) || tokens.some((t) => it.ans.toLowerCase().includes(t)));
+      if (custom) return { plain: `${custom.title}। ${custom.ans}`, html: `<div class="tutor-card"><h4>${esc(custom.title)} (সেলফ-লার্ন্ড)</h4><p>${esc(custom.ans)}</p></div>` };
+      let best = null, bestSc = 0;
+      for (const item of KB) { let sc = 0; for (const k of item.kw) { const kl = k.toLowerCase(); if (q.includes(kl)) sc += 3; else if (tokens.some((t) => kl.includes(t) || t.includes(kl))) sc += 1; } if (sc > bestSc) { bestSc = sc; best = item; } }
+      if (best && bestSc >= 2) {
+        if (simple) return { plain: `${best.title}। ${best.s2}`, html: `<div class="tutor-card"><h4>সহজ ভাষায়: ${esc(best.title)}</h4><p>${esc(best.s2)}</p><p><strong>সূত্র:</strong> ${esc(best.s3)}</p></div>` };
+        return { plain: `${best.title}। ${best.s1} ${best.s2}`, html: `<div class="tutor-card"><h4>${esc(best.title)}</h4><p><strong>১. মূল তথ্য:</strong> ${esc(best.s1)}</p><p><strong>২. ব্যাখ্যা:</strong> ${esc(best.s2)}</p><p><strong>৩. বিশেষ:</strong> ${esc(best.s3)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(best.title + '। ' + best.s1 + ' ' + best.s2)})">বাংলায় শুনুন</button><button type="button" class="mini-act simple-btn" data-q="${esc(query)}">আরও সহজ করে বলো</button></div></div>` };
+      }
+      const sqHit = SQ_BANK.find((s) => tokens.some((t) => s.q.toLowerCase().includes(t) || s.ans.toLowerCase().includes(t)));
+      if (sqHit) return { plain: `${sqHit.q}। উত্তর: ${sqHit.ans}`, html: `<div class="tutor-card"><h4>${esc(sqHit.q)}</h4><p>${esc(sqHit.ans)}</p></div>` };
+      return { plain: "কোষ রসায়নের নির্দিষ্ট টপিক লিখে জিজ্ঞাসা করুন।", html: `<div class="tutor-card"><h4>আরেকটু নির্দিষ্ট করুন</h4><p>রাইবোজ, গ্লুকোজ, সুক্রোজ, স্টার্চ/সেলুলোজ, অ্যামিনো অ্যাসিড, কোলেস্টেরল বা এনজাইম সম্পর্কে যেকোনো প্রশ্ন করুন।</p></div>` };
+    }
+
+    function compressPhoto(file) {
+      return new Promise((res, rej) => {
+        const rd = new FileReader(); rd.onerror = () => rej(new Error("ছবি পড়া যায়নি"));
+        rd.onload = () => {
+          const im = new Image(); im.onerror = () => rej(new Error("ছবি লোড হয়নি"));
+          im.onload = () => {
+            let { width: w, height: h } = im; if (w > 960 || h > 960) { const r = Math.min(960 / w, 960 / h); w = Math.round(w * r); h = Math.round(h * r); }
+            const cv = document.createElement("canvas"); cv.width = w; cv.height = h; cv.getContext("2d").drawImage(im, 0, 0, w, h);
+            const url = cv.toDataURL("image/jpeg", 0.76); res({ url, w, h, kb: Math.round((url.length * 0.75) / 1024) });
+          }; im.src = rd.result;
+        }; rd.readAsDataURL(file);
+      });
+    }
+
+    async function runVerify() {
+      const rub = RUBRICS.find((r) => r.id === document.getElementById("verifyTopicSelect").value) || RUBRICS[0];
+      const txt = (document.getElementById("studentWrittenText").value || "").trim();
+      const imgUrl = document.getElementById("photoPreviewImg").src || "";
+      const hasImg = !document.getElementById("photoPreviewWrap").classList.contains("hidden") && Boolean(imgUrl);
+      const apiKey = localStorage.getItem(VISION_KEY) || "", resBox = document.getElementById("verifyResult");
+      if (apiKey && hasImg) {
+        resBox.innerHTML = `<div class="verify-report">ছবি বিশ্লেষণ করা হচ্ছে...</div>`;
+        try {
+          const b64 = imgUrl.split(",")[1], mime = imgUrl.split(";")[0].replace("data:", "");
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `HSC বায়োলজি অধ্যায় ৩ (${rub.title}) উত্তরপত্র বাংলায় যাচাই করো।` }, { inline_data: { mime_type: mime, data: b64 } }] }] })
+          });
+          const j = await resp.json(), out = j?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (out) { resBox.innerHTML = `<div class="verify-report"><h4>লাইভ ভিশন রিপোর্ট</h4><p>${esc(out).replace(/\n/g, "<br/>")}</p></div>`; return; }
+        } catch (_) {}
+      }
+      if (!txt && hasImg) {
+        resBox.innerHTML = `<div class="verify-report"><h4>স্ব-যাচাই রুব্রিক: ${esc(rub.title)}</h4><p style="color:var(--accent-cyan);font-size:0.84rem;">অফলাইন মোডে ছবির সাথে নিচের মূল পয়েন্টগুলো মিলিয়ে দেখুন:</p><div class="v-trap"><strong>মূল পয়েন্ট:</strong> ${esc(rub.kws.join(" • "))}</div><div class="v-model"><strong>পরামর্শ:</strong> ${esc(rub.tip)}</div></div>`;
+        return;
+      }
+      if (!txt) { resBox.innerHTML = `<div class="verify-report" style="color:var(--accent-rose);">উত্তর লিখুন অথবা ছবি আপলোড করুন।</div>`; return; }
+      const low = txt.toLowerCase(), found = rub.kws.filter((k) => low.includes(k.toLowerCase())), miss = rub.kws.filter((k) => !low.includes(k.toLowerCase()));
+      resBox.innerHTML = `<div class="verify-report"><h4>রুব্রিক স্কোর (${toBn(Math.round((found.length / rub.kws.length) * 4))} / ৪)</h4>${found.length ? `<div class="v-ok"><strong>সঠিক:</strong> ${esc(found.join(", "))}</div>` : ""}${miss.length ? `<div class="v-miss"><strong>বাদ পড়েছে:</strong> ${esc(miss.join(", "))}</div>` : ""}<div class="v-model"><strong>সঠিক উত্তর নির্দেশনা:</strong> ${esc(rub.tip)}</div></div>`;
+    }
+
+    // ৬. ইনিশিয়ালাইজেশন
+    function appendMsg(role, html) {
+      const box = document.getElementById("tutorMessages"), d = document.createElement("div");
+      d.className = role === "user" ? "msg-user" : ""; d.innerHTML = html; box.appendChild(d); box.scrollTop = box.scrollHeight;
+      d.querySelectorAll(".simple-btn").forEach((sb) => sb.addEventListener("click", () => { const r = askTeacher(sb.dataset.q, true); appendMsg("bot", r.html); if (ERC_VOICE.isAutoTutor()) ERC_VOICE.speak(r.plain); }));
+    }
+
+    function init() {
+      loadPassCfg();
+      const nav = document.getElementById("topicNav");
+      nav.innerHTML = CHAPTERS.map((c, i) => `<button type="button" class="nav-item ${i === curIdx ? "active" : ""}" data-i="${i}">${esc(c.title)}</button>`).join("");
+      nav.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => { curIdx = Number(b.dataset.i); renderCurrentSlide(); document.getElementById("sidebar")?.classList.remove("open"); }));
+      document.getElementById("topicSearch").addEventListener("input", (e) => { const q = e.target.value.trim().toLowerCase(); nav.querySelectorAll(".nav-item").forEach((b) => { b.style.display = !q || b.textContent.toLowerCase().includes(q) ? "" : "none"; }); });
+
+      syncSpecUI();
+      syncLockScreen();
+      updateAiStat();
+
+      // পাসওয়ার্ড লক বাটন ও এন্টার কী
+      document.getElementById("unlockBtn").addEventListener("click", submitStudentPass);
+      document.getElementById("studentPassInput").addEventListener("keydown", (e) => { if (e.key === "Enter") submitStudentPass(); });
+
+      // টপবার থেকে লক বাটন
+      document.getElementById("lockAppTopBtn").addEventListener("click", () => {
+        isUnlocked = false;
+        ERC_VOICE.stop();
+        window.ERC_LABS?.cleanupAll?.();
+        syncLockScreen();
+      });
+
+      // ওনার মডাল
+      const openOwner = () => {
+        document.getElementById("ownerModal").classList.remove("hidden");
+        document.getElementById("ownerAuthStep").classList.remove("hidden");
+        document.getElementById("ownerControls").classList.add("hidden");
+        document.getElementById("ownerPinInput").value = "";
+        document.getElementById("ownerAuthError").textContent = "";
+      };
+      document.getElementById("ownerTriggerLock").addEventListener("click", openOwner);
+      document.getElementById("ownerTriggerTop").addEventListener("click", openOwner);
+      document.getElementById("closeOwnerModal").addEventListener("click", () => document.getElementById("ownerModal").classList.add("hidden"));
+      window.addEventListener("keydown", (e) => { if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "e") openOwner(); });
+
+      document.getElementById("verifyOwnerBtn").addEventListener("click", () => {
+        if ((document.getElementById("ownerPinInput").value || "").trim() === appCfg.ownerPin) {
+          document.getElementById("ownerAuthStep").classList.add("hidden");
+          document.getElementById("ownerControls").classList.remove("hidden");
+          document.getElementById("newStudentPass").value = appCfg.studentPass;
+          document.getElementById("newLockNotice").value = appCfg.notice;
+          document.getElementById("visionApiKeyInput").value = localStorage.getItem(VISION_KEY) || "";
+        } else {
+          document.getElementById("ownerAuthError").textContent = "মাস্টার ওনার পিন সঠিক নয়।";
+        }
+      });
+
+      const msg = (m) => { document.getElementById("ownerActionMsg").textContent = m; };
+      document.getElementById("updateStudentPassBtn").addEventListener("click", async () => {
+        const np = (document.getElementById("newStudentPass").value || "").trim();
+        if (!np) return;
+        appCfg.studentPass = np;
+        savePassCfg();
+        await window.ERC_CLOUD?.saveConfig?.({ studentPass: np });
+        msg("নতুন স্টুডেন্ট পাসওয়ার্ড সেভ হয়েছে!");
+      });
+      document.getElementById("updateNoticeBtn").addEventListener("click", async () => {
+        appCfg.notice = (document.getElementById("newLockNotice").value || "").trim();
+        savePassCfg();
+        await window.ERC_CLOUD?.saveConfig?.({ notice: appCfg.notice });
+        msg("নোটিশ আপডেট হয়েছে।");
+      });
+      document.getElementById("updateOwnerPinBtn").addEventListener("click", () => {
+        const p = (document.getElementById("newOwnerPin").value || "").trim();
+        if (!p) return;
+        appCfg.ownerPin = p;
+        savePassCfg();
+        msg("নতুন ওনার পিন সেভ হয়েছে।");
+      });
+      document.getElementById("saveVisionKeyBtn").addEventListener("click", () => {
+        localStorage.setItem(VISION_KEY, (document.getElementById("visionApiKeyInput").value || "").trim());
+        msg("ভিশন API Key সংরক্ষিত হয়েছে।");
+      });
+      document.getElementById("lockNowBtn").addEventListener("click", () => {
+        isUnlocked = false;
+        document.getElementById("ownerModal").classList.add("hidden");
+        syncLockScreen();
+      });
+      document.getElementById("toggleFreezeBtn").addEventListener("click", async () => {
+        appCfg.frozen = !appCfg.frozen;
+        savePassCfg();
+        await window.ERC_CLOUD?.saveConfig?.({ frozen: appCfg.frozen });
+        msg(appCfg.frozen ? "ইমার্জেন্সি ফ্রিজ চালু হয়েছে।" : "ফ্রিজ বন্ধ হয়েছে।");
+      });
+      document.getElementById("viewLearnedBtn").addEventListener("click", () => {
+        const box = document.getElementById("learnedLogBox"); box.classList.remove("hidden"); const ln = getLearned();
+        box.innerHTML = ln.length ? ln.map((x, i) => `<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid #1e293b;"><strong>${esc(x.title)}</strong><br/>${esc(x.ans)}<br/><button type="button" class="mini-act del-ln" data-i="${i}" style="margin-top:4px;">মুছুন</button></div>`).join("") : "কোনো কাস্টম নোট নেই।";
+        box.querySelectorAll(".del-ln").forEach((db) => db.addEventListener("click", () => { const cur = getLearned(); cur.splice(Number(db.dataset.i), 1); localStorage.setItem(LEARNED_KEY, JSON.stringify(cur)); updateAiStat(); db.closest("div").remove(); }));
+      });
+
+      window.addEventListener("erc-cloud-ready", () => {
+        window.ERC_CLOUD?.subscribeConfig?.((r) => {
+          appCfg = { ...appCfg, ...r };
+          savePassCfg();
+          syncLockScreen();
+        });
+        window.ERC_CLOUD?.subscribeLearned?.((r) => { const m = new Map(getLearned().map((x) => [x.id, x])); r.forEach((x) => m.set(x.id, x)); localStorage.setItem(LEARNED_KEY, JSON.stringify([...m.values()])); updateAiStat(); });
+      });
+
+      document.getElementById("toggleSidebarBtn").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+      document.getElementById("prevSlideBtn").addEventListener("click", () => { curIdx = (curIdx - 1 + CHAPTERS.length) % CHAPTERS.length; renderCurrentSlide(); });
+      document.getElementById("nextSlideBtn").addEventListener("click", () => { curIdx = (curIdx + 1) % CHAPTERS.length; renderCurrentSlide(); });
+      document.getElementById("replayAnimBtn").addEventListener("click", () => renderCurrentSlide());
+      document.getElementById("readSlideBtn").addEventListener("click", () => ERC_VOICE.toggleEl(document.getElementById("slideBodyContent")));
+
+      const fSizes = ["font-sm", "font-md", "font-lg", "font-xl"]; let fIdx = 1;
+      const setFont = (i) => { fIdx = Math.max(0, Math.min(fSizes.length - 1, i)); document.body.classList.remove(...fSizes); document.body.classList.add(fSizes[fIdx]); };
+      document.getElementById("fontDownBtn").addEventListener("click", () => setFont(fIdx - 1));
+      document.getElementById("fontResetBtn").addEventListener("click", () => setFont(1));
+      document.getElementById("fontUpBtn").addEventListener("click", () => setFont(fIdx + 1));
+
+      document.getElementById("specTierSelect").addEventListener("change", (e) => { specPref = e.target.value; localStorage.setItem(SPEC_KEY, specPref); syncSpecUI(); renderCurrentSlide(); });
+      document.addEventListener("visibilitychange", () => { tabVisible = !document.hidden; if (!tabVisible) ERC_VOICE.stop(); });
+
+      document.getElementById("openTutorBtn").addEventListener("click", () => {
+        document.getElementById("tutorDrawer").classList.remove("hidden");
+        if (!document.getElementById("tutorMessages").children.length) appendMsg("bot", `<div class="tutor-card"><h4>স্বাগতম! আমি আপনার ERC-YAN শিক্ষক AI</h4><p>কোষ রসায়নের যেকোনো প্রশ্ন করুন, খাতার ছবি/উত্তর যাচাই করুন অথবা নতুন নোট শেখান।</p></div>`);
+      });
+      document.getElementById("closeTutorBtn").addEventListener("click", () => { ERC_VOICE.stop(); document.getElementById("tutorDrawer").classList.add("hidden"); });
+      document.getElementById("tutorSpeakToggle").addEventListener("click", (e) => { const on = ERC_VOICE.toggleAutoTutor(); e.currentTarget.textContent = on ? "অডিও: চালু" : "অডিও: বন্ধ"; if (!on) ERC_VOICE.stop(); });
+
+      document.querySelectorAll(".t-tab").forEach((tb) => tb.addEventListener("click", () => {
+        document.querySelectorAll(".t-tab").forEach((x) => x.classList.remove("active")); tb.classList.add("active");
+        const t = tb.dataset.tab;
+        document.getElementById("tabAsk").classList.toggle("hidden", t !== "ask");
+        document.getElementById("tabVerify").classList.toggle("hidden", t !== "verify");
+        document.getElementById("tabTeach").classList.toggle("hidden", t !== "teach");
+      }));
+
+      const chips = ["রাইবোজ ও ডি-অক্সিরাইবোজ", "সুক্রোজ অবিজারক কেন?", "স্টার্চ বনাম সেলুলোজ", "জুইটার আয়ন", "HDL ও LDL", "Induced Fit"];
+      document.getElementById("tutorChips").innerHTML = chips.map((c) => `<button type="button" class="chip-btn">${esc(c)}</button>`).join("");
+      document.querySelectorAll(".chip-btn").forEach((cb) => cb.addEventListener("click", () => { document.getElementById("tutorInput").value = cb.textContent; document.getElementById("tutorForm").dispatchEvent(new Event("submit", { cancelable: true })); }));
+
+      document.getElementById("tutorForm").addEventListener("submit", (e) => {
+        e.preventDefault(); const inp = document.getElementById("tutorInput"), q = inp.value.trim(); if (!q) return;
+        appendMsg("user", esc(q)); inp.value = ""; const res = askTeacher(q, false); appendMsg("bot", res.html);
+        if (ERC_VOICE.isAutoTutor()) ERC_VOICE.speak(res.plain);
+      });
+
+      document.getElementById("verifyTopicSelect").innerHTML = RUBRICS.map((r) => `<option value="${r.id}">${esc(r.title)}</option>`).join("");
+      document.getElementById("answerPhotoInput").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        try { const cmp = await compressPhoto(file); document.getElementById("photoPreviewImg").src = cmp.url; document.getElementById("photoMetaLine").textContent = `অপ্টিমাইজড সাইজ: ${toBn(cmp.w)}×${toBn(cmp.h)} px (~${toBn(cmp.kb)} KB)`; document.getElementById("photoPreviewWrap").classList.remove("hidden"); }
+        catch (err) { document.getElementById("verifyResult").innerHTML = `<div class="verify-report" style="color:var(--accent-rose);">${esc(err.message)}</div>`; }
+      });
+      document.getElementById("runVerifyBtn").addEventListener("click", runVerify);
+
+      document.getElementById("saveTeachBtn").addEventListener("click", async () => {
+        const kwRaw = document.getElementById("teachKeywords").value.trim(), ans = document.getElementById("teachAnswer").value.trim(); if (!kwRaw || !ans) return;
+        const entry = { id: "ln-" + Date.now(), kws: kwRaw.split(/[,،\s]+/).filter(Boolean), title: kwRaw, ans };
+        const ln = getLearned(); ln.unshift(entry); localStorage.setItem(LEARNED_KEY, JSON.stringify(ln));
+        const st = getStats(); st.taughtCount++; localStorage.setItem(STATS_KEY, JSON.stringify(st));
+        await window.ERC_CLOUD?.pushLearned?.(entry);
+        document.getElementById("teachKeywords").value = ""; document.getElementById("teachAnswer").value = "";
+        document.getElementById("teachStatus").textContent = "নতুন নোট AI মেমোরিতে সংরক্ষিত হয়েছে!"; updateAiStat();
+      });
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
