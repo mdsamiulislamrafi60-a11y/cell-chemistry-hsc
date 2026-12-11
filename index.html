@@ -275,6 +275,73 @@
     .score-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan)); transition: width 0.4s ease; }
     .full-w { width: 100%; }
 
+    /* স্মুথ রেঞ্জ স্লাইডার (ফোন ও পিসি) */
+    .erc-range-slider {
+      -webkit-appearance: none; appearance: none;
+      height: 8px; border-radius: 999px; outline: none;
+      touch-action: none; cursor: pointer;
+      background: linear-gradient(90deg, var(--accent-emerald) 0%, var(--accent-cyan) var(--slider-pct, 50%), #1e293b var(--slider-pct, 50%), #1e293b 100%);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .erc-range-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: linear-gradient(135deg, #f8fafc, var(--accent-cyan));
+      border: 2px solid #04130d; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+    }
+    .erc-range-slider::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: linear-gradient(135deg, #f8fafc, var(--accent-cyan));
+      border: 2px solid #04130d; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+    }
+    @media (pointer: coarse) {
+      .erc-range-slider::-webkit-slider-thumb { width: 28px; height: 28px; }
+      .erc-range-slider::-moz-range-thumb { width: 28px; height: 28px; }
+    }
+
+    /* চ্যাট বাবল র‍্যাপিং ও ক্লিপ প্রোটেকশন */
+    .tutor-messages { overflow-x: hidden; }
+    .msg-user, .tutor-card, .verify-report {
+      overflow-wrap: anywhere; word-break: break-word; max-width: 100%; box-sizing: border-box;
+    }
+    .tutor-card table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.82rem; display: block; overflow-x: auto; }
+    .tutor-card th, .tutor-card td { border: 1px solid var(--border-subtle); padding: 6px 8px; text-align: left; }
+
+    /* লাইভ AI বার, হেল্পার বার, সোর্স ও মেমোরি ম্যানেজার */
+    .live-ai-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 7px 12px; background: #070c14; border-bottom: 1px solid var(--border-subtle);
+      font-size: 0.76rem; color: var(--text-secondary);
+    }
+    .live-ai-bar label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: var(--accent-cyan); font-weight: 600; }
+    .live-ai-bar input[type="password"] { flex: 1; min-width: 120px; padding: 5px 8px; font-size: 0.78rem; }
+    .offline-helper-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.22);
+    }
+    .google-search-link {
+      display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px;
+      font-size: 0.76rem; font-weight: 600; text-decoration: none;
+      color: #fde68a; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    .web-sources-box {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28); font-size: 0.78rem;
+    }
+    .web-sources-box a { color: var(--accent-cyan); text-decoration: underline; word-break: break-all; }
+    .mem-item-card {
+      background: #09101a; border: 1px solid var(--border-subtle); border-radius: 10px;
+      padding: 10px; margin-top: 8px; font-size: 0.82rem; overflow-wrap: anywhere;
+    }
+    .erc-toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 11000;
+      padding: 10px 18px; border-radius: 12px; font-size: 0.88rem; font-weight: 700;
+      color: #04130d; background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65); max-width: 90vw; text-align: center;
+    }
+
     body.perf-lite .topbar, body.perf-lite .bottombar, body.perf-lite .lock-card, body.perf-lite .modal-overlay { backdrop-filter: none !important; }
     body.perf-lite .slide-card { box-shadow: none !important; }
 
@@ -343,6 +410,9 @@
           <button id="lockNowBtn" type="button">এখনই লক করুন</button>
           <button id="toggleFreezeBtn" type="button">ইমার্জেন্সি ফ্রিজ টগল</button>
           <button id="viewLearnedBtn" type="button">শেখা নোট দেখুন / মুছুন</button>
+          <button id="exportBackupBtn" type="button">JSON ব্যাকআপ এক্সপোর্ট</button>
+          <button id="importBackupBtn" type="button">JSON ব্যাকআপ ইমপোর্ট</button>
+          <input type="file" id="importBackupFile" accept="application/json" class="hidden" />
         </div>
         <div id="ownerActionMsg" class="success-msg"></div>
         <div id="learnedLogBox" class="learned-log hidden"></div>
@@ -447,6 +517,11 @@
     </div>
 
     <div id="tabAsk" class="tutor-panel">
+      <div class="live-ai-bar">
+        <label><input type="checkbox" id="groundingToggle" checked /> Google Search গ্রাউন্ডিং</label>
+        <input type="password" id="quickApiKeyInput" placeholder="Gemini API Key (লাইভ AI)" />
+        <button type="button" id="quickApiKeySaveBtn" class="mini-act">সেভ</button>
+      </div>
       <div id="tutorMessages" class="tutor-messages"></div>
       <div id="tutorChips" class="tutor-quick-chips"></div>
       <form id="tutorForm" class="tutor-form">
@@ -478,9 +553,16 @@
         <label>মূল শব্দ (Keywords):</label>
         <input type="text" id="teachKeywords" placeholder="যেমন: হায়ালুরোনিক অ্যাসিড" />
         <label>নির্ভুল বাংলা ব্যাখ্যা:</label>
-        <textarea id="teachAnswer" rows="4" placeholder="ব্যাখ্যা লিখুন..."></textarea>
+        <textarea id="teachAnswer" rows="3" placeholder="ব্যাখ্যা লিখুন..."></textarea>
         <button id="saveTeachBtn" type="button" class="accent-btn full-w">AI মেমোরিতে সংরক্ষণ করুন</button>
         <div id="teachStatus" class="success-msg"></div>
+        <hr style="border:none;border-top:1px solid var(--border-subtle);margin:10px 0;" />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong style="font-size:0.86rem;color:var(--accent-cyan);">অটো-লার্নিং মেমোরি ম্যানেজার</strong>
+          <span id="memoryCountBadge" class="tag-pill">০ / ২০০</span>
+        </div>
+        <input type="search" id="memorySearchInput" placeholder="মেমোরিতে খুঁজুন..." />
+        <div id="memoryListContainer"></div>
       </div>
     </div>
   </aside>
@@ -533,6 +615,29 @@
 
     const toBn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
     const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("ercToast");
+      if (!el) return;
+      el.textContent = String(msg || "");
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    const PROMO_KEYS = { sq: "erc_promo_sq_v1", cq: "erc_promo_cq_v1", mcq: "erc_promo_mcq_v1" };
+    function hydratePromotedBanks() {
+      try {
+        const pSq = JSON.parse(localStorage.getItem(PROMO_KEYS.sq) || "[]");
+        if (Array.isArray(pSq)) pSq.forEach((x) => { if (x && x.q && !SQ_BANK.some((s) => s.q === x.q)) SQ_BANK.push(x); });
+        const pCq = JSON.parse(localStorage.getItem(PROMO_KEYS.cq) || "[]");
+        if (Array.isArray(pCq)) pCq.forEach((x) => { if (x && x.stem && !CQ_BANK.some((c) => c.stem === x.stem)) CQ_BANK.push(x); });
+        const pMcq = JSON.parse(localStorage.getItem(PROMO_KEYS.mcq) || "[]");
+        if (Array.isArray(pMcq)) pMcq.forEach((x) => { if (Array.isArray(x) && x.length === 6 && !MCQ_BANK.some((m) => m[1] === x[1])) MCQ_BANK.push(x); });
+      } catch (_) {}
+    }
+    hydratePromotedBanks();
 
     const CHAPTERS = [
       ...BASE_CHAPTERS,
@@ -753,7 +858,14 @@
       }
       function speak(raw) {
         if (!("speechSynthesis" in window)) { setWarn("ব্রাউজার বাংলা ভয়েস সাপোর্ট করে না।"); return; }
-        stop(); const clean = bnMap(raw); if (!clean) return;
+        stop();
+        let clean = bnMap(raw);
+        if (!clean) return;
+        if (clean.length > 600) {
+          const cut = clean.slice(0, 600);
+          const lastEnd = Math.max(cut.lastIndexOf("।"), cut.lastIndexOf("."), cut.lastIndexOf("\n"));
+          clean = lastEnd > 120 ? cut.slice(0, lastEnd + 1) : cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : 600);
+        }
         const v = pickVoice();
         if (!v && checked) { setWarn("ডিভাইসে বাংলা (bn-BD / Bengali) ভয়েস প্যাক ইনস্টল নেই। সেটিংস থেকে বাংলা ভয়েস ডাউনলোড করুন।"); return; }
         setWarn("");
@@ -795,7 +907,7 @@
 
     function beginExam(modeType) {
       if (!MCQ_BANK.length) {
-        alert("MCQ ডেটা ফাইল (data-mcq.js) লোড হয়নি। অনুগ্রহ করে ফাইলটির নাম ও অবস্থান যাচাই করুন।");
+        showToast("MCQ ডেটা ফাইল (data-mcq.js) লোড হয়নি। ফাইলটির নাম ও অবস্থান যাচাই করুন।");
         return;
       }
       stopExamTimer(); examReport = null;
@@ -1014,9 +1126,25 @@
       }
     }
 
-    // ৫. ERC-YAN শিক্ষক AI (ফুল-ব্যাংক Q&A + বাংলা হাতের লেখা OCR + স্মার্ট বোর্ড পরীক্ষক)
+    function refreshAllBankCountsAndViews() {
+      const sqCh = CHAPTERS.find((c) => c.idType === "sq");
+      const cqCh = CHAPTERS.find((c) => c.idType === "cq");
+      const mcqCh = CHAPTERS.find((c) => c.idType === "mcq_bank");
+      if (sqCh) sqCh.badge = `${toBn(SQ_BANK.length)}টি প্রশ্ন`;
+      if (cqCh) cqCh.badge = `${toBn(CQ_BANK.length)}টি CQ`;
+      if (mcqCh) mcqCh.badge = `${toBn(MCQ_BANK.length)}টি MCQ`;
+      if (isUnlocked) renderCurrentSlide();
+      renderMemoryManager();
+      updateAiStat();
+    }
+
+    // ৫. ERC-YAN শিক্ষক AI (Typo-Tolerant Retrieval + Unseen Math Solver + Live Gemini Grounding + Auto-Memory + Live Promotion)
+    function bnToEnDigits(str) {
+      return String(str || "").replace(/[০-৯]/g, (d) => "0123456789"["০১২৩৪৫৬৭৮৯".indexOf(d)]);
+    }
+
     function normBn(str) {
-      return String(str || "")
+      return bnToEnDigits(str)
         .toLowerCase()
         .replace(/অ্যামাইনো/g, "অ্যামিনো")
         .replace(/গ্লাইকোসাইটিক/g, "গ্লাইকোসাইডিক")
@@ -1031,14 +1159,193 @@
         .replace(/[\s\?\।\,\-\(\)\:\;\"\'\!\’\‘\“\”\.]+/g, "");
     }
 
-    const KB = [
-      { kw: ["রাইবোজ", "ডি-অক্সিরাইবোজ", "rna", "dna", "ফারফিউরাল", "লেভুলিনিক"], title: "রাইবোজ বনাম ডি-অক্সিরাইবোজ", s1: "রাইবোজ (C₅H₁₀O₅) RNA ও ATP-এর একক; ডি-অক্সিরাইবোজ (C₅H₁₀O₄) DNA-এর একক।", s2: "২নং কার্বনে অক্সিজেন থাকলে রাইবোজ, না থাকলে ডি-অক্সিরাইবোজ। গাঢ় HCl-এ রাইবোজ ফারফিউরাল ও ডি-অক্সিরাইবোজ লেভুলিনিক অ্যাসিড দেয়।", s3: "রাইবোজের গলনাঙ্ক ৯৫°C।" },
-      { kw: ["সুক্রোজ", "অবিজারক", "১,২", "গ্লাইকোসাইডিক"], title: "সুক্রোজের গঠন ও অবিজারক ধর্ম", s1: "α-D-গ্লুকোজের C-1 ও β-D-ফ্রুক্টোজের C-2 α-1,2 বন্ধনে যুক্ত হয়ে (১ অণু H₂O অপসারণে) সুক্রোজ (গলনাঙ্ক ১৮৮°C) গঠিত হয়।", s2: "কোনো মুক্ত -CHO বা >C=O না থাকায় সুক্রোজ অবিজারক শর্করা।", s3: "ম্যালটোজ α-1,4 এবং সেলোবায়োজ β-1,4।" },
-      { kw: ["স্টার্চ", "সেলুলোজ", "গ্লাইকোজেন", "অ্যামাইলোজ", "আয়োডিন"], title: "স্টার্চ, সেলুলোজ ও গ্লাইকোজেন", s1: "স্টার্চে ২২% অ্যামাইলোজ ও ৭৮% অ্যামাইলোপেকটিন; সেলুলোজ β-D-গ্লুকোজের অশাখ β-1,4 পলিমার।", s2: "আয়োডিনে স্টার্চ গাঢ় নীল, গ্লাইকোজেন লালচে-বেগুনি, সেলুলোজ বর্ণহীন।", s3: "মানুষে সেলুলেজ এনজাইম নেই।" },
-      { kw: ["জুইটার", "অ্যামিনো", "পেপটাইড", "প্রোটিন", "ইনসুলিন", "ইন্টারফেরন"], title: "অ্যামিনো অ্যাসিড, জুইটার আয়ন ও প্রোটিন", s1: "২০ প্রকার অ্যামিনো অ্যাসিড পেপটাইড বন্ধনে (-CO-NH-) যুক্ত হয়ে প্রোটিন (৪.১ kcal/g) গঠন করে।", s2: "জলীয় দ্রবণে -NH₃⁺ ও -COO⁻ একসাথে থাকায় জুইটার আয়ন গঠিত হয়।", s3: "অত্যাবশ্যকীয়: প্রাপ্তবয়স্কে ৮টি, শিশুতে ১০টি।" },
-      { kw: ["কোলেস্টেরল", "hdl", "ldl", "লিপিড", "সিস", "ট্রান্স", "ফসফোলিপিড"], title: "লিপিড ও কোলেস্টেরল (HDL / LDL)", s1: "কোলেস্টেরল ২৭-কার্বন স্টেরল; রক্তে ০.১৫–১.২০%।", s2: "HDL (>40 mg/dl) ভালো, LDL (<100 mg/dl) আদর্শ; মহিলাদের HDL বেশি হওয়ায় হৃদরোগ কম হয়।", s3: "রাবার ৩,০০০–৬,০০০ আইসোপ্রিন এককে গঠিত।" },
-      { kw: ["এনজাইম", "তালা", "induced fit", "কো-এনজাইম", "পেকটিনেজ", "ট্রিপসিন", "ইউরোকাইনেজ", "ক্যাটালেজ"], title: "এনজাইমের ক্রিয়াকৌশল ও ব্যবহার", s1: "প্রোটিনধর্মী জৈব অণুঘটক (ব্যতিক্রম: রাইবোজাইম RNA), পরম তাপমাত্রা ৩৫°C–৪০°C, pH ৬–৯।", s2: "এমিল ফিশার (১৮৯৪) তালা-চাবি এবং কোশল্যান্ড (১৯৫৮) Induced Fit মতবাদ দেন।", s3: "পেকটিনেজ (রস), রেনিন (পনির), ট্রিপসিন (ছানি), ইউরোকাইনেজ (জমাট রক্ত)।" }
+    function levenshteinDist(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, (_, i) => i);
+      for (let j = 1; j <= n; j++) {
+        let prev = dp[0];
+        dp[0] = j;
+        for (let i = 1; i <= m; i++) {
+          const tmp = dp[i];
+          dp[i] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[i], dp[i - 1]);
+          prev = tmp;
+        }
+      }
+      return dp[m];
+    }
+
+    function fuzzyWordMatch(token, key) {
+      const t = String(token || "").toLowerCase().trim();
+      const k = String(key || "").toLowerCase().trim();
+      if (!t || !k) return false;
+      if (t === k) return true;
+      // Allow inflections (token contains key), restrict reverse containment to prevent short base Bangla words hijacking prefixed compounds
+      if (t.length >= 3 && k.length >= 3 && t.includes(k)) return true;
+      if (k.length >= 4 && t.length >= k.length - 1 && k.includes(t)) return true;
+      // Latin fuzzy typo tolerance: 1 edit for 4-6 chars, up to 2 edits for 7+ chars
+      if (/^[a-z0-9-]+$/.test(t) && /^[a-z0-9-]+$/.test(k)) {
+        const maxLen = Math.max(t.length, k.length);
+        const minLen = Math.min(t.length, k.length);
+        if (minLen >= 4) {
+          const allowed = maxLen >= 7 ? 2 : 1;
+          if (Math.abs(t.length - k.length) <= allowed && levenshteinDist(t, k) <= allowed) return true;
+        }
+      }
+      return false;
+    }
+
+    const GENERIC_WORDS = new Set([
+      "cell", "ion", "law", "equation", "formula", "acid", "reaction", "sugar", "bond", "type", "types", "what", "why", "how", "explain", "biology", "chemistry",
+      "কোষ", "সূত্র", "বিক্রিয়া", "আয়ন", "অ্যাসিড", "শর্করা", "বন্ধন", "প্রকার", "কী", "কেন", "ব্যাখ্যা", "কাকে", "বলে", "পার্থক্য", "উদাহরণ", "গঠন", "কাজ"
+    ]);
+
+    const BANGLISH_MAP = {
+      "carbohydrate": ["কার্বোহাইড্রেট", "শর্করা"], "carb": ["কার্বোহাইড্রেট"], "shorkora": ["কার্বোহাইড্রেট", "শর্করা"],
+      "monosaccharide": ["মনোস্যাকারাইড"], "disaccharide": ["ডাইস্যাকারাইড"], "oligosaccharide": ["অলিগোস্যাকারাইড"], "polysaccharide": ["পলিস্যাকারাইড"],
+      "ribose": ["রাইবোজ"], "deoxyribose": ["ডি-অক্সিরাইবোজ", "ডিঅক্সিরাইবোজ"], "ribulose": ["রাইবুলোজ"],
+      "glucose": ["গ্লুকোজ"], "fructose": ["ফ্রুক্টোজ"], "mannose": ["ম্যানোজ"], "galactose": ["গ্যালাকটোজ"],
+      "sucrose": ["সুক্রোজ"], "maltose": ["ম্যালটোজ", "মল্টোজ"], "cellobiose": ["সেলোবায়োজ"], "lactose": ["ল্যাকটোজ"],
+      "raffinose": ["র‍্যাফিনোজ"], "stachyose": ["স্ট্যাকিওজ"],
+      "starch": ["স্টার্চ", "শ্বেতসার"], "amylose": ["অ্যামাইলোজ"], "amylopectin": ["অ্যামাইলোপেকটিন"],
+      "cellulose": ["সেলুলোজ"], "micelle": ["মাইসেলি"], "glycogen": ["গ্লাইকোজেন"], "chitin": ["কাইটিন"], "inulin": ["ইনুলিন"],
+      "glycosidic": ["গ্লাইকোসাইডিক"], "reducing": ["বিজারক"], "nonreducing": ["অবিজারক"], "benedict": ["বেনেডিক্ট"], "iodine": ["আয়োডিন"],
+      "amino": ["অ্যামিনো"], "zwitterion": ["জুইটার"], "peptide": ["পেপটাইড"], "protein": ["প্রোটিন"], "insulin": ["ইনসুলিন"],
+      "albumin": ["অ্যালবুমিন"], "globulin": ["গ্লোবিউলিন"], "glutelin": ["গ্লুটেলিন"], "prolamin": ["প্রোলামিন"],
+      "histone": ["হিস্টোন"], "protamine": ["প্রোটামিন"], "scleroprotein": ["স্ক্লেরোপ্রোটিন"], "collagen": ["কোলাজেন"], "keratin": ["কেরাটিন"],
+      "hemoglobin": ["হিমোগ্লোবিন"], "interferon": ["ইন্টারফেরন"], "denaturation": ["ডিন্যাচারেশন"],
+      "lipid": ["লিপিড"], "triglyceride": ["ট্রাইগ্লিসারাইড"], "fat": ["চর্বি"], "oil": ["তেল"], "wax": ["মোম"],
+      "phospholipid": ["ফসফোলিপিড", "লেসিথিন"], "cholesterol": ["কোলেস্টেরল"], "terpene": ["টারপিন"], "rubber": ["রাবার"], "carotenoid": ["ক্যারোটিনয়েড"],
+      "enzyme": ["এনজাইম"], "ribozyme": ["রাইবোজাইম"], "isoenzyme": ["আইসোএনজাইম"], "coenzyme": ["কো-এনজাইম"], "cofactor": ["কো-ফ্যাক্টর"],
+      "apoenzyme": ["অ্যাপোএনজাইম"], "fischer": ["ফিশার", "তালা-চাবি"], "koshland": ["কোশল্যান্ড", "induced fit"],
+      "pepsin": ["পেপসিন"], "trypsin": ["ট্রিপসিন"], "pectinase": ["পেকটিনেজ"], "rennin": ["রেনিন"], "zymase": ["জাইমেজ"], "urokinase": ["ইউরোকাইনেজ"], "catalase": ["ক্যাটালেজ"]
+    };
+
+    const TEXTBOOK_CONCEPTS = [
+      { keys: ["carbohydrate", "কার্বোহাইড্রেট", "shorkora"], title: "কার্বোহাইড্রেট (Carbohydrate)", body: "কার্বন, হাইড্রোজেন ও অক্সিজেনের (১:২:১) পলিহাইড্রক্সি অ্যালডিহাইড বা কিটোন যৌগ, সাধারণ সংকেত (CH₂O)n। স্বাদে ২ প্রকার (শ্যুগার/নন-শ্যুগার), বিজারণে ২ প্রকার (বিজারক/অবিজারক) এবং গঠনে ৪ প্রকার (মনো, ডাই, অলিগো ও পলিস্যাকারাইড)। ১ গ্রাম কার্বোহাইড্রেট থেকে ~৪.১ kcal শক্তি পাওয়া যায়।" },
+      { keys: ["ribose", "deoxyribose", "রাইবোজ", "ডি-অক্সিরাইবোজ", "ডিঅক্সিরাইবোজ"], title: "রাইবোজ ও ডি-অক্সিরাইবোজ", body: "রাইবোজ (C₅H₁₀O₅, গলনাঙ্ক ৯৫°C) RNA, ATP, NAD⁺ ও FAD-এর একক এবং ২নং কার্বনে -OH থাকে (গাঢ় HCl → ফারফিউরাল অ্যাসিড)। ডি-অক্সিরাইবোজ (C₅H₁₀O₄) DNA-এর একক, ২নং কার্বনে অক্সিজেন নেই (গাঢ় HCl → লেভুলিনিক অ্যাসিড)।" },
+      { keys: ["glucose", "fructose", "গ্লুকোজ", "ফ্রুক্টোজ", "pyranose", "furanose"], title: "গ্লুকোজ বনাম ফ্রুক্টোজ", body: "উভয়ের সংকেত C₆H₁₂O₆ (গাঠনিক আইসোমার)। গ্লুকোজ অ্যালডোহেক্সোজ (C-1 এ -CHO, ৬-সদস্যের পাইরানোজ রিং, গ্রেইপ শ্যুগার, মিষ্টতা ৭৪, সালোকসংশ্লেষণে সরাসরি উৎপন্ন)। ফ্রুক্টোজ কিটোহেক্সোজ (C-2 এ >C=O, ৫-সদস্যের ফিউরানোজ রিং, ফ্রুট শ্যুগার, মিষ্টতা ১৭৩)।" },
+      { keys: ["sucrose", "সুক্রোজ", "nonreducing", "অবিজারক"], title: "সুক্রোজ ও অবিজারক ধর্ম", body: "১ অণু α-D-গ্লুকোজ (C-1) ও ১ অণু β-D-ফ্রুক্টোজ (C-2) থেকে ১ অণু H₂O অপসারিত হয়ে α-1,2 গ্লাইকোসাইডিক বন্ধনে সুক্রোজ (C₁₂H₂₂O₁₁, গলনাঙ্ক ১৮৮°C) গঠিত হয়। মুক্ত -CHO বা >C=O না থাকায় সুক্রোজ অবিজারক শর্করা।" },
+      { keys: ["maltose", "cellobiose", "ম্যালটোজ", "মল্টোজ", "সেলোবায়োজ"], title: "ম্যালটোজ ও সেলোবায়োজ", body: "ম্যালটোজ ২টি α-D-গ্লুকোজের α-1,4 বন্ধনে গঠিত (স্টার্চের ভাঙনে সৃষ্ট, আংশিক বিজারক, মল্টেজ এনজাইমে ভাঙে)। সেলোবায়োজ ২টি β-D-গ্লুকোজের β-1,4 বন্ধনে গঠিত (সেলুলোজের ভাঙনে সৃষ্ট, বিজারক, সেলোবায়েজ এনজাইমে ভাঙে)।" },
+      { keys: ["starch", "amylose", "amylopectin", "স্টার্চ", "শ্বেতসার", "অ্যামাইলোজ"], title: "স্টার্চ (অ্যামাইলোজ ও অ্যামাইলোপেকটিন)", body: "উদ্ভিদের সঞ্চিত খাদ্য, ১,২০০–৬,০০০ α-D-গ্লুকোজের পলিমার। এতে ২২% অশাখ অ্যামাইলোজ (α-1,4, কালো-নীল) ও ৭৮% শাখান্বিত অ্যামাইলোপেকটিন (α-1,4 ও α-1,6, লাল-বেগুনি) থাকে। সামগ্রিকভাবে আয়োডিনে গাঢ় নীল বর্ণ দেয়। গোল আলুর কণা বৃহত্তম ও চালের ক্ষুদ্রতম।" },
+      { keys: ["cellulose", "micelle", "সেলুলোজ", "মাইসেলি"], title: "সেলুলোজ ও কোষপ্রাচীর গঠন", body: "৩০০–৩,০০০ β-D-গ্লুকোজের অশাখ β-1,4 পলিমার। ১০০ শিকল = ১ মাইসেলি, ২০ মাইসেলি = ১ মাইক্রোফাইব্রিল, ২৫০ মাইক্রোফাইব্রিল = ১ ম্যাক্রোফাইব্রিল। তুলায় ৯৪%, লিনেনে ৯০%, কাঠে ৬০% সেলুলোজ থাকে। আয়োডিনে বর্ণহীন; মানুষে সেলুলেজ নেই বলে হজম হয় না।" },
+      { keys: ["glycogen", "গ্লাইকোজেন"], title: "গ্লাইকোজেন (প্রাণিজ স্টার্চ)", body: "প্রাণীর যকৃত ও পেশিতে সঞ্চিত α-D-গ্লুকোজের অধিক শাখান্বিত পলিমার (প্রতি ১০–২০ গ্লুকোজ পর α-1,6 শাখা)। আয়োডিনে লালচে-বেগুনি বর্ণ দেয়। ইনসুলিন গ্লুকোজকে গ্লাইকোজেনে জমায় এবং গ্লুকাগন ভেঙে গ্লুকোজে রূপান্তর করে।" },
+      { keys: ["chitin", "inulin", "raffinose", "stachyose", "কাইটিন", "ইনুলিন", "র‍্যাফিনোজ", "স্ট্যাকিওজ"], title: "বিশেষ শর্করা (কাইটিন, ইনুলিন, র‍্যাফিনোজ, স্ট্যাকিওজ)", body: "কাইটিন ছত্রাকের কোষপ্রাচীর ও আর্থ্রোপোডার বহিঃকঙ্কাল গঠন করে। ইনুলিন ফ্রুক্টোজের পলিমার। র‍্যাফিনোজ (C₁₈H₃₂O₁₆) ট্রাইস্যাকারাইড এবং স্ট্যাকিওজ (C₂₄H₄₂O₂₁) টেট্রাস্যাকারাইড (অলিগোস্যাকারাইড)।" },
+      { keys: ["benedict", "reducing", "বেনেডিক্ট", "বিজারক"], title: "বেনেডিক্ট পরীক্ষা ও বিজারক শর্করা", body: "মুক্ত -CHO বা >C=O যুক্ত শর্করা (গ্লুকোজ, ফ্রুক্টোজ, ম্যালটোজ, সেলোবায়োজ) ক্ষারীয় বেনেডিক্ট দ্রবণের নীল Cu²⁺-কে বিজারিত করে ইট-লাল Cu₂O অধঃক্ষেপ দেয়।" },
+      { keys: ["zwitterion", "amphoteric", "জুইটার", "উভধর্মী"], title: "জুইটার আয়ন (Zwitterion)", body: "জলীয় দ্রবণে অ্যামিনো অ্যাসিডের -COOH থেকে H⁺ বিযুক্ত হয়ে -NH₂ গ্রুপে যুক্ত হলে একই অণুতে ধনাত্মক (-NH₃⁺) ও ঋণাত্মক (-COO⁻) চার্জ সৃষ্টি হয়—একে জুইটার আয়ন বলে। এজন্য অ্যামিনো অ্যাসিড উভধর্মী ও বাফার হিসেবে কাজ করে।" },
+      { keys: ["peptide", "পেপটাইড", "amino", "অ্যামিনো"], title: "অ্যামিনো অ্যাসিড ও পেপটাইড বন্ধন", body: "প্রকৃতিতে ২৮ প্রকার থাকলেও ২০ প্রকার অ্যামিনো অ্যাসিড প্রোটিন গঠন করে (অত্যাবশ্যকীয়: প্রাপ্তবয়স্কে ৮টি, শিশুতে ১০টি)। দুটি অ্যামিনো অ্যাসিড থেকে ১ অণু H₂O অপসারণে -CO-NH- পেপটাইড বন্ধন তৈরি হয়। কমপক্ষে ৫১টি অ্যামিনো অ্যাসিড 3D ফোল্ডিং হলে প্রোটিন হয়।" },
+      { keys: ["albumin", "globulin", "glutelin", "prolamin", "histone", "protamine", "scleroprotein", "সরল প্রোটিন"], title: "৭ প্রকার সরল প্রোটিন", body: "১. অ্যালবুমিন (ডিমের সাদা অংশ), ২. গ্লোবিউলিন (ডিমের কুসুম ও সিরাম), ৩. গ্লুটেলিন (ধানের অরাইজেনিন, গমের গ্লুটেনিন), ৪. প্রোলামিন (ভুট্টার জেইন, বার্লির হরডেইন, গমের গ্লিয়াডিন—৭০-৮০% অ্যালকোহলে দ্রবণীয়), ৫. হিস্টোন (নিউক্লিয়াসে), ৬. প্রোটামিন (ক্ষুদ্রতম—স্যালমিন), ৭. স্ক্লেরোপ্রোটিন (চুল-নখের কেরাটিন ও হাড়ের কোলাজেন)।" },
+      { keys: ["hemoglobin", "interferon", "হিমোগ্লোবিন", "ইন্টারফেরন"], title: "যুগ্ম প্রোটিন: হিমোগ্লোবিন ও ইন্টারফেরন", body: "হিমোগ্লোবিন হলো গ্লোবিন + লৌহযুক্ত হিম (ক্রোমোপ্রোটিন) যা O₂ পরিবহন করে। ইন্টারফেরন হলো প্রতিরক্ষামূলক গ্লাইকোপ্রোটিন যা ভাইরাস সংক্রমণ রোধ এবং হেপাটাইটিস-বি ও ক্যান্সার চিকিৎসায় ব্যবহৃত হয়।" },
+      { keys: ["denaturation", "ডিন্যাচারেশন", "কোয়াটার্নারি", "টারশিয়ারি"], title: "প্রোটিনের ৪ গঠন স্তর ও ডিন্যাচারেশন", body: "প্রোটিনের ৪ স্তর: প্রাইমারি (সরল শিকল), সেকেন্ডারি (α-হেলিক্স/β-শিট), টারশিয়ারি (3D ফোল্ডিং—মায়োগ্লোবিন) ও কোয়াটার্নারি (একাধিক শিকল—হিমোগ্লোবিন)। উচ্চ তাপ বা অ্যাসিডে 3D গঠন নষ্ট হয়ে জমাট বাঁধাকে ডিন্যাচারেশন বলে।" },
+      { keys: ["lipid", "triglyceride", "লিপিড", "ট্রাইগ্লিসারাইড"], title: "লিপিড ও ট্রাইগ্লিসারাইড", body: "ফ্যাটি অ্যাসিড (১৪–৩৬C) ও গ্লিসারলের ৩টি এস্টার বন্ধনে গঠিত (৩ অণু H₂O অপসারণে)। পানিতে অদ্রবণীয়, জৈব দ্রাবকে দ্রবণীয় ও ১ গ্রাম লিপিড থেকে ~৯.০–৯.৩ kcal শক্তি পাওয়া যায়।" },
+      { keys: ["cis", "trans", "সিস", "ট্রান্স", "oil", "fat", "তেল", "চর্বি"], title: "তেল বনাম চর্বি এবং সিস বনাম ট্রান্স ফ্যাটি অ্যাসিড", body: "২০°C তাপে অসম্পৃক্ত তেল তরল (~৫°C) ও সম্পৃক্ত চর্বি কঠিন (~৭০°C)। সিস ফ্যাটি অ্যাসিডে H একই পাশে (বাঁকা, উপকারী) এবং ট্রান্স ফ্যাটি অ্যাসিডে H বিপরীত পাশে (সোজা, LDL বাড়িয়ে হৃদরোগ ঘটায়)।" },
+      { keys: ["phospholipid", "lecithin", "ফসফোলিপিড", "লেসিথিন"], title: "ফসফোলিপিড ও কোষঝিল্লি", body: "গ্লিসারল + ২ ফ্যাটি অ্যাসিড (পানিবিদ্বেষী লেজ) + ফসফেট ও ক্ষারক (পানিগ্রাহী মস্তক)। উদাহরণ: লেসিথিন, সেফালিন, প্লাজমালোজেন। কোষঝিল্লির বাইলেয়ার গঠন ও রক্ত জমাট বাঁধায় ভূমিকা রাখে।" },
+      { keys: ["cholesterol", "hdl", "ldl", "কোলেস্টেরল", "থ্রম্বোসিস"], title: "কোলেস্টেরল, HDL ও LDL", body: "২৭-কার্বনবিশিষ্ট ৪-রিং স্টেরল; রক্তে স্বাভাবিক মাত্রা ০.১৫–১.২০% (<200 mg/dl)। HDL (>40 mg/dl) উপকারী এবং LDL (<100 mg/dl আদর্শ) ক্ষতিকর—LDL বাড়লে করোনারি থ্রম্বোসিস হয়। মহিলাদের HDL বেশি হওয়ায় হৃদরোগ কম হয়।" },
+      { keys: ["wax", "terpene", "rubber", "carotenoid", "মোম", "টারপিন", "রাবার", "ক্যারোটিনয়েড"], title: "মোম, টারপিন, রাবার ও ক্যারোটিনয়েড", body: "মোম (২৪–৩৬C, কিউটিন/সুবেরিন) গ্লিসারলবিহীন সরল লিপিড। টারপিন (আইসোপ্রিন C₅H₈ একক) তুলসি-পুদিনা-পাইনে সুগন্ধি তৈরি করে। ৩,০০০–৬,০০০ আইসোপ্রিনে রাবার গঠিত হয়। ক্যারোটিন ও জ্যান্থোফিল হলো ক্যারোটিনয়েড।" },
+      { keys: ["fischer", "koshland", "induced", "lock", "তালা-চাবি", "কোশল্যান্ড", "ফিশার"], title: "এনজাইম ক্রিয়াকৌশল: তালা-চাবি বনাম Induced Fit", body: "এমিল ফিশার (১৮৯৪) 'তালা-চাবি' মতবাদে অ্যাকটিভ সাইটকে অনমনীয় বলেন (পরিত্যাজ্য)। ড্যানিয়েল কোশল্যান্ড (১৯৫৮) 'Induced Fit' মতবাদে বলেন অ্যাকটিভ সাইট নমনীয় ও সাবস্ট্রেটের সাথে খাপ খাইয়ে নেয় (সর্বজনস্বীকৃত)।" },
+      { keys: ["coenzyme", "cofactor", "apoenzyme", "prosthetic", "কো-এনজাইম", "কো-ফ্যাক্টর", "অ্যাপোএনজাইম"], title: "যুগ্ম এনজাইম (অ্যাপোএনজাইম, কো-ফ্যাক্টর, কো-এনজাইম)", body: "যুগ্ম এনজাইমের প্রোটিন অংশ অ্যাপোএনজাইম ও অপ্রোটিন অংশ প্রোসথেটিক গ্রুপ। ধাতব আয়ন (Mg²⁺, Mn²⁺, Zn²⁺) হলে কো-ফ্যাক্টর এবং জৈব যৌগ (NAD⁺, FAD, ATP) হলে কো-এনজাইম (ডায়ালাইসিস করা যায়, তাপে নষ্ট হয় না)।" },
+      { keys: ["ribozyme", "isoenzyme", "iub", "রাইবোজাইম", "আইসোএনজাইম"], title: "রাইবোজাইম, আইসোএনজাইম ও IUB ৬ শ্রেণি", body: "রাইবোজাইম হলো প্রোটিনবিহীন RNA অনুঘটক। আইসোএনজাইম একই বিক্রিয়া ঘটানো ভিন্ন গঠনের এনজাইম (যেমন LDH)। IUB ৬ শ্রেণি: অক্সিডোরিডাক্টেজ, ট্রান্সফারেজ, হাইড্রোলেজ, লাইয়েজ, আইসোমারেজ ও লাইগেজ।" },
+      { keys: ["pepsin", "trypsin", "pectinase", "rennin", "zymase", "urokinase", "catalase", "ট্রিপসিন", "পেকটিনেজ", "রেনিন", "জাইমেজ", "ইউরোকাইনেজ", "ক্যাটালেজ"], title: "এনজাইমের দৈনন্দিন ও চিকিৎসা ব্যবহার", body: "পেকটিনেজ (ফলের রস স্বচ্ছ), রেনিন (পনির), ক্যাটালেজ (দুধের H₂O₂ ধ্বংস), জাইমেজ (অ্যালকোহল), ট্রিপসিন (চোখের ছানি অপারেশন, pH ৮.০), পেপসিন (pH ২.০), ইউরোকাইনেজ (জমাট রক্ত গলানো), লাইপেজ (চর্বির দাগ)।" },
+      { keys: ["enzyme", "temperature", "ph", "এনজাইম", "তাপমাত্রা"], title: "এনজাইমের প্রভাবক (তাপমাত্রা, pH, ধাতব আয়ন)", body: "অপটিমাম তাপমাত্রা ৩৫°C–৪০°C, ০°C-এ নিষ্ক্রিয় এবং ≥৫০°C তাপে ডিনাচার্ড হয়ে নষ্ট হয়। বেশিরভাগ এনজাইম pH ৬–৯-এ কাজ করে। Mg, Mn, Co, Ni সক্রিয়তা বাড়ায় এবং Ag, Zn, Cu কমায়।" }
     ];
+
+    // অফলাইন অদেখা গাণিতিক সমস্যা সমাধানকারী (Unseen Numerical Math Solver — NCTB Chapter 3)
+    function solveUnseenMath(rawQuery) {
+      const qEn = bnToEnDigits(rawQuery).toLowerCase();
+      const nums = (qEn.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter((n) => Number.isFinite(n));
+      if (!nums.length) return null;
+
+      // ১. খাদ্য শক্তি / ক্যালরি হিসাব (কার্বোহাইড্রেট ৪.১, প্রোটিন ৪.১, লিপিড ৯.৩ kcal/g)
+      if (/(kcal|ক্যালরি|কিলোক্যালরি|শক্তি|energy|calorie)/i.test(qEn) && /(গ্রাম|gm|g\b|কার্বোহাইড্রেট|শর্করা|প্রোটিন|লিপিড|চর্বি|তেল|carb|protein|lipid|fat)/i.test(qEn)) {
+        const carbM = qEn.match(/(\d+(?:\.\d+)?)\s*(?:g|gm|গ্রাম)?\s*(?:কার্বোহাইড্রেট|শর্করা|গ্লুকোজ|স্টার্চ|carb)/i) || qEn.match(/(?:কার্বোহাইড্রেট|শর্করা|carb)[^\d]{0,12}(\d+(?:\.\d+)?)/i);
+        const protM = qEn.match(/(\d+(?:\.\d+)?)\s*(?:g|gm|গ্রাম)?\s*(?:প্রোটিন|আমিষ|protein)/i) || qEn.match(/(?:প্রোটিন|আমিষ|protein)[^\d]{0,12}(\d+(?:\.\d+)?)/i);
+        const lipM = qEn.match(/(\d+(?:\.\d+)?)\s*(?:g|gm|গ্রাম)?\s*(?:লিপিড|চর্বি|তেল|স্নেহ|lipid|fat|oil)/i) || qEn.match(/(?:লিপিড|চর্বি|তেল|lipid|fat)[^\d]{0,12}(\d+(?:\.\d+)?)/i);
+        let cG = carbM ? Number(carbM[1]) : 0, pG = protM ? Number(protM[1]) : 0, lG = lipM ? Number(lipM[1]) : 0;
+        if (!cG && !pG && !lG) {
+          if (/লিপিড|চর্বি|তেল|lipid|fat/i.test(qEn)) lG = nums[0];
+          else if (/প্রোটিন|আমিষ|protein/i.test(qEn)) pG = nums[0];
+          else cG = nums[0];
+        }
+        const cE = +(cG * 4.1).toFixed(2), pE = +(pG * 4.1).toFixed(2), lE = +(lG * 9.3).toFixed(2);
+        const total = +(cE + pE + lE).toFixed(2);
+        const steps = [];
+        if (cG) steps.push(`• কার্বোহাইড্রেট: ${toBn(cG)} g × ৪.১ kcal/g = ${toBn(cE)} kcal`);
+        if (pG) steps.push(`• প্রোটিন: ${toBn(pG)} g × ৪.১ kcal/g = ${toBn(pE)} kcal`);
+        if (lG) steps.push(`• লিপিড: ${toBn(lG)} g × ৯.৩ kcal/g = ${toBn(lE)} kcal`);
+        const text = `NCTB সূত্র: ১ গ্রাম কার্বোহাইড্রেট = ৪.১ kcal, ১ গ্রাম প্রোটিন = ৪.১ kcal, ১ গ্রাম লিপিড = ৯.৩ kcal।\n${steps.join("\n")}\nমোট উৎপন্ন শক্তি = ${toBn(total)} কিলোক্যালরি (kcal)।`;
+        return { title: "খাদ্য শক্তি (কিলোক্যালরি) গাণিতিক সমাধান", plain: text, html: `<div class="tutor-card"><h4>গাণিতিক সমাধান: খাদ্য শক্তি হিসাব</h4><p>${esc(text).replace(/\n/g, "<br/>")}</p></div>` };
+      }
+
+      // ২. পেপটাইড বন্ধন ও অপসারিত পানির অণু (n টি অ্যামিনো অ্যাসিড → n-1 টি পেপটাইড বন্ধন ও H₂O)
+      if (/(পেপটাইড|peptide|অ্যামিনো|অ্যামাইনো|amino|পলিপেপটাইড|polypeptide)/i.test(qEn) && /(বন্ধন|bond|পানি|water|h2o|কয়টি|কতটি|সংখ্যা|how many)/i.test(qEn)) {
+        const n = Math.max(1, Math.round(nums[0]));
+        const chains = nums.length >= 2 && /(শিকল|চেইন|chain)/i.test(qEn) ? Math.max(1, Math.round(nums[1])) : 1;
+        const bonds = Math.max(0, n - chains);
+        const text = `সূত্র: nটি অ্যামিনো অ্যাসিড cটি পলিপেপটাইড শিকলে যুক্ত হলে পেপটাইড বন্ধন ও অপসারিত পানির (H₂O) সংখ্যা = n − c।\nপ্রদত্ত: n = ${toBn(n)}, শিকল (c) = ${toBn(chains)}।\nঅতএব, পেপটাইড বন্ধন = ${toBn(n)} − ${toBn(chains)} = ${toBn(bonds)}টি এবং অপসারিত পানি = ${toBn(bonds)} অণু H₂O।`;
+        return { title: "পেপটাইড বন্ধন ও পানি অপসারণ হিসাব", plain: text, html: `<div class="tutor-card"><h4>গাণিতিক সমাধান: পেপটাইড বন্ধন</h4><p>${esc(text).replace(/\n/g, "<br/>")}</p></div>` };
+      }
+
+      // ৩. গ্লাইকোসাইডিক বন্ধন, পলিস্যাকারাইড সংকেত ও আণবিক ভর (n গ্লুকোজ → n-1 বন্ধন, ভর = 180n - 18(n-1))
+      if (/(গ্লাইকোসাইডিক|glycosidic|গ্লুকোজ|glucose|পলিস্যাকারাইড|polysaccharide)/i.test(qEn) && /(বন্ধন|bond|পানি|h2o|ভর|weight|mass|সংকেত|formula|কয়টি|কতটি)/i.test(qEn)) {
+        const n = Math.max(2, Math.round(nums[0]));
+        const bonds = n - 1;
+        const cAtom = 6 * n, hAtom = 12 * n - 2 * bonds, oAtom = 6 * n - bonds;
+        const mw = 180 * n - 18 * bonds;
+        const text = `সূত্র: nটি গ্লুকোজ (C₆H₁₂O₆, ভর ১৮০) যুক্ত হলে গ্লাইকোসাইডিক বন্ধন ও অপসারিত H₂O = (n − ১)।\n• গ্লাইকোসাইডিক বন্ধন = ${toBn(bonds)}টি ও অপসারিত পানি = ${toBn(bonds)} অণু H₂O।\n• গঠিত অণুর সংকেত = C${toBn(cAtom)}H${toBn(hAtom)}O${toBn(oAtom)}।\n• আণবিক ভর = (১৮০ × ${toBn(n)}) − (১৮ × ${toBn(bonds)}) = ${toBn(mw)} ডাল্টন (g/mol)।`;
+        return { title: "গ্লাইকোসাইডিক বন্ধন ও আণবিক ভর হিসাব", plain: text, html: `<div class="tutor-card"><h4>গাণিতিক সমাধান: গ্লাইকোসাইডিক বন্ধন ও ভর</h4><p>${esc(text).replace(/\n/g, "<br/>")}</p></div>` };
+      }
+
+      // ৪. স্টার্চে অ্যামাইলোজ (২২%) ও অ্যামাইলোপেকটিন (৭৮%) ভর বিভাজন
+      if (/(স্টার্চ|starch|অ্যামাইলোজ|অ্যামাইলোপেকটিন|amylose|amylopectin)/i.test(qEn) && /(গ্রাম|gm|g\b|কত|amount|mass|পরিমাণ)/i.test(qEn)) {
+        const total = nums[0];
+        const amy = +(total * 0.22).toFixed(2), pec = +(total * 0.78).toFixed(2);
+        const text = `NCTB পাঠ্যবই অনুযায়ী স্টার্চে ২২% অ্যামাইলোজ ও ৭৮% অ্যামাইলোপেকটিন থাকে।\nপ্রদত্ত মোট স্টার্চ = ${toBn(total)} গ্রাম।\n• অ্যামাইলোজ (২২%) = ${toBn(total)} × ০.২২ = ${toBn(amy)} গ্রাম।\n• অ্যামাইলোপেকটিন (৭৮%) = ${toBn(total)} × ০.৭৮ = ${toBn(pec)} গ্রাম।`;
+        return { title: "স্টার্চে অ্যামাইলোজ ও অ্যামাইলোপেকটিন হিসাব", plain: text, html: `<div class="tutor-card"><h4>গাণিতিক সমাধান: স্টার্চ উপাদান বিভাজন</h4><p>${esc(text).replace(/\n/g, "<br/>")}</p></div>` };
+      }
+
+      // ৫. সেলুলোজ সূক্ষ্ম গঠন (১০০ শিকল = ১ মাইসেলি, ২০ মাইসেলি = ১ মাইক্রোফাইব্রিল, ২৫০ মাইক্রোফাইব্রিল = ১ ম্যাক্রোফাইব্রিল)
+      if (/(মাইসেলি|মাইক্রোফাইব্রিল|ম্যাক্রোফাইব্রিল|micelle|microfibril|macrofibril)/i.test(qEn)) {
+        const n = nums[0];
+        let text = "";
+        if (/ম্যাক্রোফাইব্রিল|macrofibril/i.test(qEn)) {
+          text = `NCTB সূত্র: ১ ম্যাক্রোফাইব্রিল = ২৫০ মাইক্রোফাইব্রিল = ৫,০০০ মাইসেলি = ৫,০০,০০০ সেলুলোজ শিকল।\nঅতএব ${toBn(n)}টি ম্যাক্রোফাইব্রিলে আছে: ${toBn(n * 250)}টি মাইক্রোফাইব্রিল = ${toBn(n * 5000)}টি মাইসেলি = ${toBn(n * 500000)}টি সেলুলোজ শিকল।`;
+        } else if (/মাইক্রোফাইব্রিল|microfibril/i.test(qEn)) {
+          text = `NCTB সূত্র: ১ মাইক্রোফাইব্রিল = ২০ মাইসেলি = ২,০০০ সেলুলোজ শিকল।\nঅতএব ${toBn(n)}টি মাইক্রোফাইব্রিলে আছে: ${toBn(n * 20)}টি মাইসেলি = ${toBn(n * 2000)}টি সেলুলোজ শিকল।`;
+        } else {
+          text = `NCTB সূত্র: ১ মাইসেলি = ১০০ সেলুলোজ শিকল।\nঅতএব ${toBn(n)}টি মাইসেলিতে আছে: ${toBn(n * 100)}টি সেলুলোজ শিকল।`;
+        }
+        return { title: "সেলুলোজ সূক্ষ্ম গঠন হিসাব", plain: text, html: `<div class="tutor-card"><h4>গাণিতিক সমাধান: সেলুলোজ তন্তু</h4><p>${esc(text).replace(/\n/g, "<br/>")}</p></div>` };
+      }
+
+      // ৬. রক্তে কোলেস্টেরল / LDL / HDL ঝুঁকি বিশ্লেষণ
+      if (/(ldl|hdl|কোলেস্টেরল|cholesterol|mg\/dl)/i.test(qEn)) {
+        const v = nums[0];
+        let verdict = "";
+        if (/hdl/i.test(qEn)) {
+          verdict = v >= 40 ? `HDL = ${toBn(v)} mg/dl (স্বাভাবিক ও হৃদযন্ত্রের জন্য সুরক্ষামূলক; আদর্শ > ৪০ mg/dl)।` : `HDL = ${toBn(v)} mg/dl (কম! আদর্শ > ৪০ mg/dl; কম থাকলে হৃদরোগের ঝুঁকি বাড়ে)।`;
+        } else if (/ldl/i.test(qEn)) {
+          verdict = v < 100 ? `LDL = ${toBn(v)} mg/dl (আদর্শ ও নিরাপদ; < ১০০ mg/dl)।` : v < 160 ? `LDL = ${toBn(v)} mg/dl (বর্ডারলাইন উচ্চ; ১০০–১৫৯ mg/dl — চর্বিযুক্ত খাবার কমানো উচিত)।` : `LDL = ${toBn(v)} mg/dl (অত্যন্ত উচ্চ ঝুঁকি ≥ ১৬০ mg/dl — অ্যাথেরোস্ক্লেরোসিস ও করোনারি থ্রম্বোসিসের ঝুঁকি প্রবল)।`;
+        } else {
+          verdict = v < 200 ? `মোট কোলেস্টেরল = ${toBn(v)} mg/dl (স্বাভাবিক ও আদর্শ; < ২০০ mg/dl বা ০.১৫–১.২০%)।` : `মোট কোলেস্টেরল = ${toBn(v)} mg/dl (স্বাভাবিকের চেয়ে বেশি; আদর্শ < ২০০ mg/dl — হৃদরোগের ঝুঁকি বাড়ায়)।`;
+        }
+        return { title: "রক্তে কোলেস্টেরল / LDL / HDL ঝুঁকি বিশ্লেষণ", plain: verdict, html: `<div class="tutor-card"><h4>ক্লিনিক্যাল বিশ্লেষণ: কোলেস্টেরল</h4><p>${esc(verdict)}</p></div>` };
+      }
+
+      // ৭. এনজাইম তাপমাত্রা ও pH সক্রিয়তা বিশ্লেষণ
+      if (/(এনজাইম|enzyme|পেপসিন|ট্রিপসিন|pepsin|trypsin)/i.test(qEn) && /(°c|ডিগ্রি|তাপমাত্রা|temp|ph)/i.test(qEn)) {
+        const v = nums[0];
+        let verdict = "";
+        if (/ph/i.test(qEn)) {
+          verdict = `প্রদত্ত pH = ${toBn(v)}। NCTB অনুযায়ী: পেপসিন pH ২.০ (অম্লীয়), ইনভারটেজ ৪.৫, ইউরিয়েজ ৭.০, ট্রিপসিন ৮.০ (ক্ষারীয়) এবং অধিকাংশ এনজাইম pH ৬–৯-এ সর্বোচ্চ সক্রিয়। ` + (v <= 3 ? "এই তীব্র অম্লীয় মাধ্যমে পেপসিন সর্বোচ্চ সক্রিয় থাকবে।" : v >= 7.5 && v <= 9 ? "এই ক্ষারীয় মাধ্যমে ট্রিপসিন ও অধিকাংশ এনজাইম সক্রিয় থাকবে।" : "এই মাধ্যমে অধিকাংশ এনজাইম স্বাভাবিক ক্রিয়াশীল থাকবে।");
+        } else {
+          verdict = `প্রদত্ত তাপমাত্রা = ${toBn(v)}°C। NCTB অনুযায়ী এনজাইমের পরম তাপমাত্রা ৩৫°C–৪০°C। ` + (v <= 10 ? "এই নিম্ন তাপমাত্রায় এনজাইম নিষ্ক্রিয়প্রায় থাকে (নষ্ট হয় না)।" : v >= 35 && v <= 40 ? "এটি অপটিমাম তাপমাত্রা—এনজাইম সর্বোচ্চ গতিতে কাজ করবে!" : v >= 50 ? "৫০°C বা তার বেশি তাপমাত্রায় প্রোটিন অংশ ভেঙে এনজাইম স্থায়ীভাবে বিনষ্ট (Denatured) হয়ে যাবে।" : "এই তাপমাত্রায় এনজাইম মাঝারি গতিতে ক্রিয়াশীল থাকবে।");
+        }
+        return { title: "এনজাইম তাপমাত্রা / pH বিশ্লেষণ", plain: verdict, html: `<div class="tutor-card"><h4>এনজাইম সক্রিয়তা বিশ্লেষণ</h4><p>${esc(verdict)}</p></div>` };
+      }
+
+      return null;
+    }
 
     const RUBRICS = [
       { id: "auto", title: "অটো-ডিটেক্ট (যেকোনো টপিক স্বয়ংক্রিয়ভাবে শনাক্ত)", kws: [], tip: "যেকোনো টপিকের বাংলা উত্তর লিখুন বা খাতার ছবি দিন—AI নিজেই টপিক শনাক্ত করে নম্বর দেবে।" },
@@ -1060,37 +1367,278 @@
     ];
 
     const getLearned = () => { try { const v = JSON.parse(localStorage.getItem(LEARNED_KEY)); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+    const saveLearned = (arr) => { try { localStorage.setItem(LEARNED_KEY, JSON.stringify(arr.slice(0, 200))); } catch (_) {} };
     const getStats = () => { try { return JSON.parse(localStorage.getItem(STATS_KEY)) || { qCount: 0, taughtCount: 0 }; } catch (_) { return { qCount: 0, taughtCount: 0 }; } };
-    const updateAiStat = () => { const st = getStats(), ln = getLearned().length; document.getElementById("aiBrainStat").textContent = `বাংলা OCR + উত্তর যাচাই • সেলফ-ট্রেনড (${toBn(st.qCount)} প্রশ্ন, +${toBn(ln)} নোট)`; };
+    const updateAiStat = () => {
+      const st = getStats(), ln = getLearned().length;
+      const el = document.getElementById("aiBrainStat");
+      if (el) el.textContent = `বাংলা OCR + স্মার্ট AI • মেমোরি (${toBn(ln)}/২০০) • ${toBn(st.qCount)} প্রশ্ন`;
+      const mb = document.getElementById("memoryCountBadge");
+      if (mb) mb.textContent = `${toBn(ln)} / ২০০`;
+    };
 
-    function askTeacher(query, simple = false) {
-      const q = query.toLowerCase().trim(), nq = normBn(q), tokens = q.split(/[\s,।?!-]+/).filter((t) => t.length > 1);
-      const st = getStats(); st.qCount++; try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (_) {} updateAiStat();
+    function autoSaveToMemory(title, ans, kws) {
+      const cleanAns = String(ans || "").trim();
+      if (!cleanAns || cleanAns.length < 25 || /আরেকটু নির্দিষ্ট করুন|খুঁজে পাওয়া যায়নি/.test(cleanAns)) return;
+      const cur = getLearned();
+      const key = normBn(title + cleanAns.slice(0, 60));
+      if (cur.some((x) => normBn(x.title + x.ans.slice(0, 60)) === key)) return;
+      cur.unshift({ id: "mem-" + Date.now(), title: String(title || "নোট").slice(0, 120), ans: cleanAns, kws: Array.isArray(kws) ? kws : [] });
+      saveLearned(cur);
+      updateAiStat();
+      renderMemoryManager();
+    }
 
-      const custom = getLearned().find((it) => (it.kws || []).some((k) => nq.includes(normBn(k))) || tokens.some((t) => normBn(it.ans).includes(normBn(t))));
-      if (custom) return { plain: `${custom.title}। ${custom.ans}`, html: `<div class="tutor-card"><h4>${esc(custom.title)} (সেলফ-লার্ন্ড)</h4><p>${esc(custom.ans)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(custom.title + '। ' + custom.ans)})">বাংলায় শুনুন</button></div></div>` };
+    function promoteToBank(kind, title, ans) {
+      const q = String(title || "কাস্টম প্রশ্ন").trim();
+      const a = String(ans || "").trim();
+      if (!q || !a) return;
+      if (kind === "sq") {
+        const nextId = SQ_BANK.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+        const entry = { id: nextId, cat: "কার্বোহাইড্রেট", type: "খ", board: "AI প্রোমোটেড", q, ans: a };
+        if (!SQ_BANK.some((x) => normBn(x.q) === normBn(q))) {
+          SQ_BANK.push(entry);
+          const cur = getArr(PROMO_KEYS.sq); cur.push(entry); setArr(PROMO_KEYS.sq, cur);
+          showToast(`+ SQ ব্যাংকে যুক্ত হয়েছে! (মোট ${toBn(SQ_BANK.length)}টি SQ)`);
+          refreshAllBankCountsAndViews();
+        } else showToast("এই প্রশ্নটি ইতিমধ্যে SQ ব্যাংকে আছে।");
+      } else if (kind === "cq") {
+        const nextId = CQ_BANK.reduce((m, x) => Math.max(m, Number(x.id) || 0), 0) + 1;
+        const entry = { id: nextId, cat: "কার্বোহাইড্রেট", board: "AI প্রোমোটেড", diagramId: "", stem: q, q: { k: q, kh: "ব্যাখ্যা করো।", g: q, gh: "জীবদেহে গুরুত্ব বিশ্লেষণ করো।" }, ans: { k: a, kh: a, g: a, gh: a } };
+        if (!CQ_BANK.some((x) => normBn(x.stem) === normBn(q))) {
+          CQ_BANK.push(entry);
+          const cur = getArr(PROMO_KEYS.cq); cur.push(entry); setArr(PROMO_KEYS.cq, cur);
+          showToast(`+ CQ ব্যাংকে যুক্ত হয়েছে! (মোট ${toBn(CQ_BANK.length)}টি CQ)`);
+          refreshAllBankCountsAndViews();
+        } else showToast("এই প্রশ্নটি ইতিমধ্যে CQ ব্যাংকে আছে।");
+      } else if (kind === "mcq") {
+        const shortOpt = a.length > 48 ? a.slice(0, a.lastIndexOf(" ", 48) > 10 ? a.lastIndexOf(" ", 48) : 48) : a;
+        const entry = ["কার্বোহাইড্রেট", q, [shortOpt, "পানি ও খনিজ লবণ", "নিউক্লিক অ্যাসিড", "কোনোটিই নয়"], 0, a, "AI প্রোমোটেড"];
+        if (!MCQ_BANK.some((x) => normBn(x[1]) === normBn(q))) {
+          MCQ_BANK.push(entry);
+          const cur = getArr(PROMO_KEYS.mcq); cur.push(entry); setArr(PROMO_KEYS.mcq, cur);
+          showToast(`+ MCQ ব্যাংকে যুক্ত হয়েছে! (মোট ${toBn(MCQ_BANK.length)}টি MCQ)`);
+          refreshAllBankCountsAndViews();
+        } else showToast("এই প্রশ্নটি ইতিমধ্যে MCQ ব্যাংকে আছে।");
+      }
+    }
 
-      let best = null, bestSc = 0;
-      for (const item of KB) {
+    function buildOfflineHelperBar(query, title, plainAns) {
+      const gUrl = `https://www.google.com/search?q=${encodeURIComponent(query + " HSC Biology Cell Chemistry")}`;
+      const safeTitle = esc(title), safeAns = esc(plainAns);
+      return `<div class="tutor-actions-row">
+        <button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(plainAns)})">বাংলায় শুনুন</button>
+        <button type="button" class="mini-act promo-btn" data-kind="sq" data-t="${safeTitle}" data-a="${safeAns}">+ SQ</button>
+        <button type="button" class="mini-act promo-btn" data-kind="cq" data-t="${safeTitle}" data-a="${safeAns}">+ CQ</button>
+        <button type="button" class="mini-act promo-btn" data-kind="mcq" data-t="${safeTitle}" data-a="${safeAns}">+ MCQ</button>
+      </div>
+      <div class="offline-helper-bar">
+        <a class="google-search-link" href="${gUrl}" target="_blank" rel="noopener noreferrer">🔎 Google-এ খুঁজুন</a>
+        <button type="button" class="mini-act focus-key-btn">⚡ লাইভ AI চালু</button>
+      </div>`;
+    }
+
+    function expandQueryTokens(rawQuery) {
+      const rawTokens = String(rawQuery || "").toLowerCase().split(/[\s,।?!;:/\\()\[\]{}"'‘’“”]+/).filter((t) => t.length > 1);
+      const expanded = new Set(rawTokens);
+      for (const t of rawTokens) {
+        for (const [eng, syns] of Object.entries(BANGLISH_MAP)) {
+          if (fuzzyWordMatch(t, eng)) {
+            expanded.add(eng);
+            syns.forEach((s) => expanded.add(s));
+          }
+        }
+      }
+      return [...expanded];
+    }
+
+    function answerQuery(query, simple = false) {
+      const q = String(query || "").trim();
+      const tokens = expandQueryTokens(q);
+      const nq = normBn(q);
+      const hasNumeric = /\d|[০-৯]/.test(q);
+
+      // ১. প্রথমেই অদেখা গাণিতিক সমস্যা সমাধানকারী (Unseen Numerical Math Solver)
+      const mathRes = solveUnseenMath(q);
+      if (mathRes) {
+        autoSaveToMemory(mathRes.title, mathRes.plain, tokens.slice(0, 6));
+        return {
+          title: mathRes.title, plain: mathRes.plain, isFallback: false,
+          html: mathRes.html.replace("</div>", buildOfflineHelperBar(q, mathRes.title, mathRes.plain) + "</div>")
+        };
+      }
+
+      // ২. কাস্টম ও অটো-লার্ন্ড মেমোরি রিকল
+      const custom = getLearned().find((it) => (it.kws || []).some((k) => tokens.some((t) => fuzzyWordMatch(t, k))) || (normBn(it.title).length > 3 && nq.includes(normBn(it.title))));
+      if (custom) {
+        return {
+          title: custom.title, plain: `${custom.title}। ${custom.ans}`, isFallback: false,
+          html: `<div class="tutor-card"><h4>${esc(custom.title)} (মেমোরি)</h4><p>${esc(custom.ans)}</p>${buildOfflineHelperBar(q, custom.title, custom.ans)}</div>`
+        };
+      }
+
+      // ৩. সরাসরি CQ অনুরোধ হলে সম্পূর্ণ (গ) ও (ঘ) উত্তর (কোনো .slice() কাটছাঁট নয়)
+      if (/\bcq\b|সৃজনশীল|উদ্দীপক/i.test(q)) {
+        let bestCq = null, bestSc = 0;
+        for (const c of CQ_BANK) {
+          const hay = (c.stem + " " + c.q.g + " " + c.q.gh + " " + c.cat).toLowerCase();
+          let sc = 0;
+          for (const t of tokens) {
+            if (hay.includes(t)) sc += GENERIC_WORDS.has(t) ? 0.35 : 2.5;
+          }
+          if (sc > bestSc) { bestSc = sc; bestCq = c; }
+        }
+        if (bestCq && bestSc >= 1.5) {
+          const fullText = `CQ #${toBn(bestCq.id)} (${bestCq.board})\nউদ্দীপক: ${bestCq.stem}\n(গ) ${bestCq.q.g}\nউত্তর: ${bestCq.ans.g}\n(ঘ) ${bestCq.q.gh}\nউত্তর: ${bestCq.ans.gh}`;
+          return {
+            title: `CQ #${toBn(bestCq.id)}: ${bestCq.q.g}`, plain: fullText, isFallback: false,
+            html: `<div class="tutor-card"><h4>[পূর্ণাঙ্গ CQ #${toBn(bestCq.id)}] ${esc(bestCq.board)}</h4><p><strong>উদ্দীপক:</strong> ${esc(bestCq.stem)}</p><p><strong>(গ) ${esc(bestCq.q.g)}</strong><br/>${esc(bestCq.ans.g)}</p><p><strong>(ঘ) ${esc(bestCq.q.gh)}</strong><br/>${esc(bestCq.ans.gh)}</p>${buildOfflineHelperBar(q, bestCq.q.g, fullText)}</div>`
+          };
+        }
+      }
+
+      // ৪. ফ্ল্যাগশিপ TEXTBOOK_CONCEPTS ডিকশনারি (Typo-Tolerant)
+      if (!hasNumeric) {
+        let bestCon = null, bestSc = 0;
+        for (const c of TEXTBOOK_CONCEPTS) {
+          let sc = 0;
+          for (const k of c.keys) {
+            const weight = GENERIC_WORDS.has(k) ? 0.35 : 3;
+            if (tokens.some((t) => fuzzyWordMatch(t, k))) sc += weight;
+          }
+          if (sc > bestSc) { bestSc = sc; bestCon = c; }
+        }
+        if (bestCon && bestSc >= 2) {
+          return {
+            title: bestCon.title, plain: `${bestCon.title}। ${bestCon.body}`, isFallback: false,
+            html: `<div class="tutor-card"><h4>${esc(bestCon.title)}</h4><p>${esc(bestCon.body)}</p>${buildOfflineHelperBar(q, bestCon.title, bestCon.body)}</div>`
+          };
+        }
+      }
+
+      // ৫. ফলব্যাক Weighted সার্চ: Chapters (সম্পূর্ণ টেবিলসহ) -> SQ -> CQ (সম্পূর্ণ গ+ঘ) -> MCQ
+      let bestItem = null, bestScore = 0;
+      const scoreText = (text) => {
+        const low = String(text || "").toLowerCase();
+        const words = low.split(/[\s,।?!;:/\\()\[\]{}"'‘’“”<>]+/).filter((w) => w.length > 1);
         let sc = 0;
-        for (const k of item.kw) { const kl = normBn(k); if (nq.includes(kl)) sc += 3; else if (tokens.some((t) => kl.includes(normBn(t)) || normBn(t).includes(kl))) sc += 1; }
-        if (sc > bestSc) { bestSc = sc; best = item; }
+        for (const t of tokens) {
+          const w = GENERIC_WORDS.has(t) ? 0.35 : 2;
+          if (words.some((wd) => fuzzyWordMatch(t, wd))) sc += w;
+        }
+        return sc;
+      };
+
+      for (const s of SQ_BANK) {
+        const sc = scoreText(s.q + " " + s.ans);
+        if (sc > bestScore) { bestScore = sc; bestItem = { type: "sq", data: s }; }
       }
-      if (best && bestSc >= 2) {
-        if (simple) return { plain: `${best.title}। ${best.s2}`, html: `<div class="tutor-card"><h4>সহজ ভাষায়: ${esc(best.title)}</h4><p>${esc(best.s2)}</p><p><strong>সূত্র:</strong> ${esc(best.s3)}</p></div>` };
-        return { plain: `${best.title}। ${best.s1} ${best.s2}`, html: `<div class="tutor-card"><h4>${esc(best.title)}</h4><p><strong>১. মূল তথ্য:</strong> ${esc(best.s1)}</p><p><strong>২. ব্যাখ্যা:</strong> ${esc(best.s2)}</p><p><strong>৩. বিশেষ:</strong> ${esc(best.s3)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(best.title + '। ' + best.s1 + ' ' + best.s2)})">বাংলায় শুনুন</button><button type="button" class="mini-act simple-btn" data-q="${esc(query)}">আরও সহজ করে বলো</button></div></div>` };
+      for (const c of CQ_BANK) {
+        const sc = scoreText(c.stem + " " + c.q.g + " " + c.q.gh);
+        if (sc > bestScore) { bestScore = sc; bestItem = { type: "cq", data: c }; }
+      }
+      for (const m of MCQ_BANK) {
+        const sc = scoreText(m[1] + " " + m[4]);
+        if (sc > bestScore) { bestScore = sc; bestItem = { type: "mcq", data: m }; }
+      }
+      for (const ch of BASE_CHAPTERS) {
+        const sc = scoreText(ch.title + " " + ch.html.replace(/<[^>]+>/g, " "));
+        if (sc > bestScore) { bestScore = sc; bestItem = { type: "ch", data: ch }; }
       }
 
-      const sqHit = SQ_BANK.find((s) => tokens.some((t) => normBn(s.q).includes(normBn(t)) || normBn(s.ans).includes(normBn(t))));
-      if (sqHit) return { plain: `${sqHit.q}। উত্তর: ${sqHit.ans}`, html: `<div class="tutor-card"><h4>[SQ] ${esc(sqHit.q)}</h4><p>${esc(sqHit.ans)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(sqHit.q + '। উত্তর: ' + sqHit.ans)})">বাংলায় শুনুন</button></div></div>` };
+      if (bestItem && bestScore >= 1.5) {
+        if (bestItem.type === "sq") {
+          const s = bestItem.data;
+          return { title: s.q, plain: `${s.q}। উত্তর: ${s.ans}`, isFallback: false, html: `<div class="tutor-card"><h4>[SQ] ${esc(s.q)}</h4><p>${esc(s.ans)}</p>${buildOfflineHelperBar(q, s.q, s.ans)}</div>` };
+        }
+        if (bestItem.type === "cq") {
+          const c = bestItem.data;
+          const fullText = `উদ্দীপক: ${c.stem}\n(গ) ${c.q.g} উত্তর: ${c.ans.g}\n(ঘ) ${c.q.gh} উত্তর: ${c.ans.gh}`;
+          return { title: c.q.g, plain: fullText, isFallback: false, html: `<div class="tutor-card"><h4>[পূর্ণাঙ্গ CQ #${toBn(c.id)}] ${esc(c.board)}</h4><p><strong>উদ্দীপক:</strong> ${esc(c.stem)}</p><p><strong>(গ) ${esc(c.q.g)}</strong><br/>${esc(c.ans.g)}</p><p><strong>(ঘ) ${esc(c.q.gh)}</strong><br/>${esc(c.ans.gh)}</p>${buildOfflineHelperBar(q, c.q.g, fullText)}</div>` };
+        }
+        if (bestItem.type === "mcq") {
+          const m = bestItem.data;
+          const fullText = `${m[1]} সঠিক উত্তর: ${m[2][m[3]]}। ${m[4]}`;
+          return { title: m[1], plain: fullText, isFallback: false, html: `<div class="tutor-card"><h4>[MCQ] ${esc(m[1])}</h4><p><strong>সঠিক উত্তর:</strong> ${esc(m[2][m[3]])}</p><p>${esc(m[4])}</p>${buildOfflineHelperBar(q, m[1], fullText)}</div>` };
+        }
+        if (bestItem.type === "ch") {
+          const ch = bestItem.data;
+          const plainCh = ch.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+          return { title: ch.title, plain: `${ch.title}। ${plainCh}`, isFallback: false, html: `<div class="tutor-card"><h4>${esc(ch.title)}</h4><div>${ch.html}</div>${buildOfflineHelperBar(q, ch.title, plainCh)}</div>` };
+        }
+      }
 
-      const cqHit = CQ_BANK.find((c) => tokens.some((t) => normBn(c.stem + c.q.g + c.q.gh).includes(normBn(t))));
-      if (cqHit) return { plain: `${cqHit.q.g}। উত্তর: ${cqHit.ans.g}`, html: `<div class="tutor-card"><h4>[CQ #${toBn(cqHit.id)}] ${esc(cqHit.q.g)}</h4><p>${esc(cqHit.ans.g)}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(cqHit.q.g + '। উত্তর: ' + cqHit.ans.g)})">বাংলায় শুনুন</button></div></div>` };
+      const fbText = "এই প্রশ্নটি কোষ রসায়ন অধ্যায়ের সরাসরি পাঠ্যবইয়ের বাইরে বা অস্পষ্ট। নিচের বাটন থেকে Google-এ খুঁজুন অথবা লাইভ AI চালু করুন।";
+      return {
+        title: q, plain: fbText, isFallback: true,
+        html: `<div class="tutor-card"><h4>আরেকটু নির্দিষ্ট করুন</h4><p>${esc(fbText)}</p>${buildOfflineHelperBar(q, q, fbText)}</div>`
+      };
+    }
 
-      const mcqHit = MCQ_BANK.find((m) => tokens.some((t) => normBn(m[1]).includes(normBn(t)) || normBn(m[4]).includes(normBn(t))));
-      if (mcqHit) return { plain: `${mcqHit[1]}। সঠিক উত্তর: ${mcqHit[2][mcqHit[3]]}। ${mcqHit[4]}`, html: `<div class="tutor-card"><h4>[MCQ] ${esc(mcqHit[1])}</h4><p><strong>সঠিক উত্তর:</strong> ${esc(mcqHit[2][mcqHit[3]])}</p><p>${esc(mcqHit[4])}</p><div class="tutor-actions-row"><button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(mcqHit[1] + '। সঠিক উত্তর: ' + mcqHit[2][mcqHit[3]] + '। ' + mcqHit[4])})">বাংলায় শুনুন</button></div></div>` };
+    async function askTeacherAsync(query) {
+      const st = getStats(); st.qCount++; try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (_) {} updateAiStat();
+      const offlineRes = answerQuery(query, false);
+      const apiKey = (localStorage.getItem(VISION_KEY) || "").trim();
+      if (!apiKey) return offlineRes;
 
-      return { plain: "কোষ রসায়নের নির্দিষ্ট টপিক লিখে জিজ্ঞাসা করুন।", html: `<div class="tutor-card"><h4>আরেকটু নির্দিষ্ট করুন</h4><p>রাইবোজ, গ্লুকোজ, সুক্রোজ, স্টার্চ/সেলুলোজ, অ্যামিনো অ্যাসিড, প্রোটিন, কোলেস্টেরল বা এনজাইম সম্পর্কে যেকোনো প্রশ্ন করুন।</p></div>` };
+      const useGrounding = Boolean(document.getElementById("groundingToggle")?.checked ?? true);
+      const contextSnippet = offlineRes.plain.slice(0, 2200);
+      const prompt = `তুমি বাংলাদেশের একজন অভিজ্ঞ HSC জীববিজ্ঞান ১ম পত্রের (অধ্যায় ৩: কোষ রসায়ন, ড. মোহাম্মদ আবুল হাসান NCTB) শিক্ষক। নিচের যাচাইকৃত পাঠ্যবই/গাণিতিক তথ্যকে সর্বোচ্চ গুরুত্ব দিয়ে শিক্ষার্থীর প্রশ্নের নির্ভুল ও সম্পূর্ণ বাংলা উত্তর দাও (পাঠ্যবইয়ের বাইরে হলে Google Search ব্যবহার করো):\n\n[পাঠ্যবই প্রসঙ্গ]:\n${contextSnippet}\n\n[শিক্ষার্থীর প্রশ্ন]: ${query}`;
+
+      try {
+        const payload = { contents: [{ parts: [{ text: prompt }] }] };
+        if (useGrounding) payload.tools = [{ google_search: {} }];
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const j = await resp.json();
+        const cand = j?.candidates?.[0];
+        const out = cand?.content?.parts?.map((p) => p.text || "").join("\n").trim();
+        if (out) {
+          const chunks = cand?.groundingMetadata?.groundingChunks || [];
+          const sources = chunks.map((ch) => ch.web).filter((w) => w && w.uri).slice(0, 4);
+          const srcHtml = sources.length
+            ? `<div class="web-sources-box"><strong>🌐 যাচাইকৃত ওয়েব সোর্স:</strong><br/>${sources.map((w) => `• <a href="${esc(w.uri)}" target="_blank" rel="noopener noreferrer">${esc(w.title || w.uri)}</a>`).join("<br/>")}</div>`
+            : "";
+          autoSaveToMemory(query, out, expandQueryTokens(query).slice(0, 6));
+          return {
+            title: query, plain: out, isFallback: false,
+            html: `<div class="tutor-card"><h4>⚡ লাইভ Gemini AI উত্তর</h4><p>${esc(out).replace(/\n/g, "<br/>")}</p>${srcHtml}${buildOfflineHelperBar(query, query, out)}</div>`
+          };
+        }
+      } catch (_) {}
+      return offlineRes;
+    }
+
+    function renderMemoryManager() {
+      const box = document.getElementById("memoryListContainer");
+      if (!box) return;
+      const q = (document.getElementById("memorySearchInput")?.value || "").trim().toLowerCase();
+      const all = getLearned();
+      const mb = document.getElementById("memoryCountBadge");
+      if (mb) mb.textContent = `${toBn(all.length)} / ২০০`;
+      const filtered = q ? all.filter((x) => (x.title + " " + x.ans).toLowerCase().includes(q)) : all;
+      if (!filtered.length) {
+        box.innerHTML = `<div class="mem-item-card" style="color:var(--text-secondary);">কোনো সংরক্ষিত মেমোরি নোট নেই।</div>`;
+        return;
+      }
+      box.innerHTML = filtered.slice(0, 30).map((it) => {
+        const preview = it.ans.length > 140 ? it.ans.slice(0, it.ans.lastIndexOf(" ", 140) > 20 ? it.ans.lastIndexOf(" ", 140) : 140) + "..." : it.ans;
+        return `<div class="mem-item-card"><strong>${esc(it.title)}</strong><div style="margin-top:4px;color:#cbd5e1;">${esc(preview)}</div><div class="tutor-actions-row">
+          <button type="button" class="mini-act promo-btn" data-kind="sq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ SQ</button>
+          <button type="button" class="mini-act promo-btn" data-kind="cq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ CQ</button>
+          <button type="button" class="mini-act promo-btn" data-kind="mcq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ MCQ</button>
+          <button type="button" class="mini-act mem-del-btn" data-id="${esc(it.id)}" style="color:#fda4af;">মুছুন</button>
+        </div></div>`;
+      }).join("");
+      box.querySelectorAll(".mem-del-btn").forEach((b) => b.addEventListener("click", () => {
+        const updated = getLearned().filter((x) => x.id !== b.dataset.id);
+        saveLearned(updated);
+        updateAiStat();
+        renderMemoryManager();
+      }));
+      box.querySelectorAll(".promo-btn").forEach((b) => b.addEventListener("click", () => promoteToBank(b.dataset.kind, b.dataset.t, b.dataset.a)));
     }
 
     function compressPhoto(file) {
@@ -1111,7 +1659,6 @@
       });
     }
 
-    // খাতার ছবির কন্ট্রাস্ট বাড়িয়ে বাংলা OCR-এর উপযোগী করা
     function preprocessForOCR(imgDataUrl) {
       return new Promise((resolve) => {
         const im = new Image();
@@ -1198,17 +1745,16 @@
       const hasImg = !document.getElementById("photoPreviewWrap").classList.contains("hidden") && Boolean(imgUrl);
       const apiKey = localStorage.getItem(VISION_KEY) || "", resBox = document.getElementById("verifyResult");
 
-      // ১. ওনারের লাইভ ভিশন API Key থাকলে সরাসরি Gemini 2.5 Flash দিয়ে হাতের লেখা ও চিত্র বিশ্লেষণ
       if (apiKey && hasImg) {
         const chosenRub = RUBRICS.find((r) => r.id === selId) || RUBRICS[0];
         resBox.innerHTML = `<div class="verify-report"><strong>লাইভ ভিশন AI</strong> আপনার বাংলা হাতের লেখা ও চিত্র বিশ্লেষণ করছে...</div>`;
         try {
           const b64 = imgUrl.split(",")[1], mime = imgUrl.split(";")[0].replace("data:", "");
-          const examinerPrompt = `তুমি বাংলাদেশের একজন অভিজ্ঞ HSC জীববিজ্ঞান ১ম পত্রের (অধ্যায় ৩: কোষ রসায়ন, ড. মোহাম্মদ আবুল হাসান) বোর্ড পরীক্ষক। শিক্ষার্থীর আপলোড করা খাতার বাংলা হাতের লেখা ও আঁকা চিত্র (যদি থাকে) মনোযোগ দিয়ে পড়ে নিচের ফরম্যাটে নির্ভুল বাংলায় মূল্যায়ন করো:
-১. পাঠিত লেখা (খাতায় যা লেখা আছে তার সংক্ষিপ্ত সারসংক্ষেপ)
+          const examinerPrompt = `তুমি বাংলাদেশের একজন অভিজ্ঞ HSC জীববিজ্ঞান ১ম পত্রের (অধ্যায় ৩: কোষ রসায়ন, ড. মোহাম্মদ আবুল হাসান) বোর্ড পরীক্ষক। শিক্ষার্থীর আপলোড করা খাতার বাংলা হাতের লেখা ও আঁকা চিত্র মনোযোগ দিয়ে পড়ে নিচের ফরম্যাটে নির্ভুল বাংলায় মূল্যায়ন করো:
+১. পাঠিত লেখা (সংক্ষিপ্ত সারসংক্ষেপ)
 ২. সম্ভাব্য বোর্ড নম্বর (৪ নম্বরের মধ্যে)
 ৩. সঠিক অংশসমূহ
-৪. ভুল বা বাদ পড়া গুরুত্বপূর্ণ তথ্য (বানান/তথ্যগত ভুল থাকলে উল্লেখ করো)
+৪. ভুল বা বাদ পড়া গুরুত্বপূর্ণ তথ্য
 ৫. পূর্ণ নম্বর পাওয়ার জন্য আদর্শ বোর্ড উত্তর পরামর্শ
 নির্বাচিত টপিক: ${chosenRub.title}${txt ? "\nশিক্ষার্থীর অতিরিক্ত লেখা: " + txt : ""}`;
 
@@ -1224,14 +1770,10 @@
         } catch (_) {}
       }
 
-      // ২. API Key না থাকলে বিল্ট-ইন বাংলা OCR দিয়ে খাতার হাতের লেখা পড়া
       if (hasImg && !txt) {
         resBox.innerHTML = `<div class="verify-report">খাতার বাংলা হাতের লেখা স্ক্যান করা হচ্ছে...</div>`;
         const ocrText = await runBanglaOCR(imgUrl);
-        if (ocrText) {
-          txt = ocrText;
-          txtEl.value = ocrText;
-        }
+        if (ocrText) { txt = ocrText; txtEl.value = ocrText; }
       }
 
       const rub = selId === "auto" ? (txt ? detectBestRubric(txt) : RUBRICS[1]) : (RUBRICS.find((r) => r.id === selId) || RUBRICS[1]);
@@ -1270,11 +1812,17 @@
         </div>`;
     }
 
+    window.ERC_AI_TEST = { answerQuery, solveUnseenMath, levenshteinDist, fuzzyWordMatch, normBn };
+
     // ৬. ইনিশিয়ালাইজেশন
     function appendMsg(role, html) {
       const box = document.getElementById("tutorMessages"), d = document.createElement("div");
       d.className = role === "user" ? "msg-user" : ""; d.innerHTML = html; box.appendChild(d); box.scrollTop = box.scrollHeight;
-      d.querySelectorAll(".simple-btn").forEach((sb) => sb.addEventListener("click", () => { const r = askTeacher(sb.dataset.q, true); appendMsg("bot", r.html); if (ERC_VOICE.isAutoTutor()) ERC_VOICE.speak(r.plain); }));
+      d.querySelectorAll(".promo-btn").forEach((pb) => pb.addEventListener("click", () => promoteToBank(pb.dataset.kind, pb.dataset.t, pb.dataset.a)));
+      d.querySelectorAll(".focus-key-btn").forEach((fb) => fb.addEventListener("click", () => {
+        const inp = document.getElementById("quickApiKeyInput");
+        if (inp) { inp.scrollIntoView({ behavior: "smooth", block: "center" }); inp.focus(); showToast("লাইভ Gemini AI চালু করতে এখানে API Key দিন।"); }
+      }));
     }
 
     function init() {
@@ -1428,10 +1976,63 @@
       document.getElementById("tutorChips").innerHTML = chips.map((c) => `<button type="button" class="chip-btn">${esc(c)}</button>`).join("");
       document.querySelectorAll(".chip-btn").forEach((cb) => cb.addEventListener("click", () => { document.getElementById("tutorInput").value = cb.textContent; document.getElementById("tutorForm").dispatchEvent(new Event("submit", { cancelable: true })); }));
 
-      document.getElementById("tutorForm").addEventListener("submit", (e) => {
+      document.getElementById("tutorForm").addEventListener("submit", async (e) => {
         e.preventDefault(); const inp = document.getElementById("tutorInput"), q = inp.value.trim(); if (!q) return;
-        appendMsg("user", esc(q)); inp.value = ""; const res = askTeacher(q, false); appendMsg("bot", res.html);
-        if (ERC_VOICE.isAutoTutor()) ERC_VOICE.speak(res.plain);
+        appendMsg("user", esc(q)); inp.value = "";
+        const res = await askTeacherAsync(q);
+        appendMsg("bot", res.html);
+        if (ERC_VOICE.isAutoTutor() && !res.isFallback) ERC_VOICE.speak(res.plain);
+      });
+
+      const qKeyInp = document.getElementById("quickApiKeyInput");
+      if (qKeyInp) qKeyInp.value = localStorage.getItem(VISION_KEY) || "";
+      document.getElementById("quickApiKeySaveBtn")?.addEventListener("click", () => {
+        const v = (document.getElementById("quickApiKeyInput")?.value || "").trim();
+        localStorage.setItem(VISION_KEY, v);
+        showToast(v ? "লাইভ Gemini AI API Key সংরক্ষিত হয়েছে!" : "API Key মুছে ফেলা হয়েছে (অফলাইন মোড)।");
+      });
+
+      document.getElementById("memorySearchInput")?.addEventListener("input", renderMemoryManager);
+      renderMemoryManager();
+
+      document.getElementById("exportBackupBtn")?.addEventListener("click", () => {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          learned: getLearned(),
+          promoSq: getArr(PROMO_KEYS.sq),
+          promoCq: getArr(PROMO_KEYS.cq),
+          promoMcq: getArr(PROMO_KEYS.mcq),
+          bookmarks: getArr(EXAM_KEYS.bm),
+          wrong: getArr(EXAM_KEYS.wrong)
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = "erc-yan-cell-chemistry-backup.json"; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        msg("JSON ব্যাকআপ ফাইল ডাউনলোড হয়েছে!");
+      });
+
+      document.getElementById("importBackupBtn")?.addEventListener("click", () => document.getElementById("importBackupFile")?.click());
+      document.getElementById("importBackupFile")?.addEventListener("change", (e) => {
+        const file = e.target.files?.[0]; if (!file) return;
+        const rd = new FileReader();
+        rd.onload = () => {
+          try {
+            const data = JSON.parse(rd.result);
+            if (Array.isArray(data.learned)) saveLearned(data.learned);
+            if (Array.isArray(data.promoSq)) setArr(PROMO_KEYS.sq, data.promoSq);
+            if (Array.isArray(data.promoCq)) setArr(PROMO_KEYS.cq, data.promoCq);
+            if (Array.isArray(data.promoMcq)) setArr(PROMO_KEYS.mcq, data.promoMcq);
+            if (Array.isArray(data.bookmarks)) setArr(EXAM_KEYS.bm, data.bookmarks);
+            if (Array.isArray(data.wrong)) setArr(EXAM_KEYS.wrong, data.wrong);
+            hydratePromotedBanks();
+            refreshAllBankCountsAndViews();
+            msg("JSON ব্যাকআপ সফলভাবে ইমপোর্ট হয়েছে!");
+          } catch (_) {
+            msg("অবৈধ JSON ব্যাকআপ ফাইল!");
+          }
+        };
+        rd.readAsText(file);
       });
 
       document.getElementById("verifyTopicSelect").innerHTML = RUBRICS.map((r) => `<option value="${r.id}">${esc(r.title)}</option>`).join("");
@@ -1462,12 +2063,13 @@
         const st = getStats(); st.taughtCount++; localStorage.setItem(STATS_KEY, JSON.stringify(st));
         await window.ERC_CLOUD?.pushLearned?.(entry);
         document.getElementById("teachKeywords").value = ""; document.getElementById("teachAnswer").value = "";
-        document.getElementById("teachStatus").textContent = "নতুন নোট AI মেমোরিতে সংরক্ষিত হয়েছে!"; updateAiStat();
+        document.getElementById("teachStatus").textContent = "নতুন নোট AI মেমোরিতে সংরক্ষিত হয়েছে!"; updateAiStat(); renderMemoryManager();
       });
     }
 
     init();
   })();
   </script>
+  <div id="ercToast" class="erc-toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>

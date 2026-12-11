@@ -344,6 +344,15 @@
     return `rgb(${r},${g},${b})`;
   }
 
+  function syncSliderTrack(inputEl) {
+    if (!inputEl) return;
+    const min = Number(inputEl.min || 0);
+    const max = Number(inputEl.max || 100);
+    const val = Number(inputEl.value || min);
+    const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    inputEl.style.setProperty("--slider-pct", `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`);
+  }
+
   function mount(mountEl, labId, getProfile, isVisible) {
     cleanupAll();
     if (!mountEl || !labId) return;
@@ -508,18 +517,20 @@
         b.classList.add("active"); m = b.dataset.m; syncModelUI();
       }, { signal }));
 
+      let is2DView = false;
       mountEl.querySelectorAll(".v-btn").forEach((b) => b.addEventListener("click", () => {
         mountEl.querySelectorAll(".v-btn").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
-        const is2D = b.dataset.v === "2d";
-        mountEl.querySelector("#sugar3DWrap").classList.toggle("hidden", is2D);
-        mountEl.querySelector("#sugar2DWrap").classList.toggle("hidden", !is2D);
-        if (!is2D) ({ ctx, w, h } = setupHiDPI(cv, getProfile));
+        is2DView = b.dataset.v === "2d";
+        mountEl.querySelector("#sugar3DWrap").classList.toggle("hidden", is2DView);
+        mountEl.querySelector("#sugar2DWrap").classList.toggle("hidden", !is2DView);
+        if (!is2DView) ({ ctx, w, h } = setupHiDPI(cv, getProfile));
       }, { signal }));
 
       window.addEventListener("resize", () => { ({ ctx, w, h } = setupHiDPI(cv, getProfile)); }, { signal });
 
       startLoop(() => {
+        if (is2DView) return;
         st.rotY += 0.008; ctx.clearRect(0, 0, w, h);
         const mod = models[m], sc = Math.min(w / 390, 1.15);
         const pr = mod.atoms.map((a) => ({ ...a, p: project3D(a, st.rotX, st.rotY, w / 2, h / 2 + 6, sc, 360) }));
@@ -838,7 +849,7 @@
       mountEl.innerHTML = `
         <div class="lab-header"><span class="lab-title">3D ধমনি-কোলেস্টেরল সিমুলেটর ও 2D স্টেরল রিং</span><div class="lab-view-switch"><button type="button" class="v-btn active" data-v="3d">3D প্রবাহ</button><button type="button" class="v-btn" data-v="2d">2D চিত্র</button></div></div>
         <div id="a3Wrap">
-          <div class="lab-controls"><label style="color:#f59e0b;font-weight:700;">রক্তে LDL মাত্রা: <span id="ldlN">90</span> mg/dl <input id="ldlR" type="range" min="60" max="220" value="90" style="vertical-align:middle;margin-left:8px;"/></label></div>
+          <div class="lab-controls"><label style="color:#f59e0b;font-weight:700;">রক্তে LDL মাত্রা: <span id="ldlN">90</span> mg/dl <input id="ldlR" class="erc-range-slider" type="range" min="60" max="220" step="1" value="90" style="vertical-align:middle;margin-left:8px;"/></label></div>
           <div class="lab-stage-3d"><div class="canvas-3d-box"><canvas id="a3c"></canvas></div><div id="a3r" class="lab-readout"></div></div>
         </div>
         <div id="a2Wrap" class="hidden">${window.ERC_DIAGRAMS.get("lipid-cholesterol")}</div>`;
@@ -848,27 +859,31 @@
       const sl = mountEl.querySelector("#ldlR");
       const cells = Array.from({ length: 20 }, () => ({ x: Math.random() * w, y: (Math.random() - 0.5) * 80, z: Math.random() * 0.6 + 0.6 }));
 
-      const upd = () => {
-        const v = Number(sl.value); mountEl.querySelector("#ldlN").textContent = v;
+      let isArtery2D = false;
+      const updateLabLiveReadouts = () => {
+        const v = Number(sl.value);
+        syncSliderTrack(sl);
+        mountEl.querySelector("#ldlN").textContent = v;
         mountEl.querySelector("#a3r").innerHTML = v < 100
           ? "<strong>স্বাভাবিক (&lt;100 mg/dl):</strong> ধমনির লুমেন উন্মুক্ত ও রক্তপ্রবাহ স্বাভাবিক। HDL (&gt;40 mg/dl) হৃদরোগের ঝুঁকি কমায়।"
-          : v < 160 ? "<strong>বর্ডারলাইন (130–159 mg/dl):</strong> ধমনির প্রাচীরে কোলেস্টেরল জমতে শুরু করেছে।"
-          : "<strong>উচ্চ ঝুঁকি (&gt;160 mg/dl):</strong> ধমনির লুমেন সরু হয়ে করোনারি থ্রম্বোসিসের ঝুঁকি সৃষ্টি করেছে!";
+          : v < 160 ? "<strong>বর্ডারলাইন (100–159 mg/dl):</strong> ধমনির প্রাচীরে কোলেস্টেরল জমতে শুরু করেছে।"
+          : "<strong>উচ্চ ঝুঁকি (&ge;160 mg/dl):</strong> ধমনির লুমেন সরু হয়ে করোনারি থ্রম্বোসিসের ঝুঁকি সৃষ্টি করেছে!";
       };
-      sl.addEventListener("input", upd, { signal }); upd();
+      sl.addEventListener("input", updateLabLiveReadouts, { signal }); updateLabLiveReadouts();
 
       mountEl.querySelectorAll(".v-btn").forEach((b) => b.addEventListener("click", () => {
         mountEl.querySelectorAll(".v-btn").forEach((x) => x.classList.remove("active"));
         b.classList.add("active");
-        const is2 = b.dataset.v === "2d";
-        mountEl.querySelector("#a3Wrap").classList.toggle("hidden", is2);
-        mountEl.querySelector("#a2Wrap").classList.toggle("hidden", !is2);
-        if (!is2) ({ ctx, w, h } = setupHiDPI(cv, getProfile));
+        isArtery2D = b.dataset.v === "2d";
+        mountEl.querySelector("#a3Wrap").classList.toggle("hidden", isArtery2D);
+        mountEl.querySelector("#a2Wrap").classList.toggle("hidden", !isArtery2D);
+        if (!isArtery2D) ({ ctx, w, h } = setupHiDPI(cv, getProfile));
       }, { signal }));
 
       window.addEventListener("resize", () => { ({ ctx, w, h } = setupHiDPI(cv, getProfile)); }, { signal });
 
       startLoop(() => {
+        if (isArtery2D) return;
         const v = Number(sl.value), pl = Math.max(0, ((v - 85) / 135) * (h * 0.22));
         ctx.clearRect(0, 0, w, h); const ty = h * 0.14, by = h * 0.86;
         const g = ctx.createLinearGradient(0, ty, 0, by); g.addColorStop(0, "#4c0519"); g.addColorStop(0.5, "#19030b"); g.addColorStop(1, "#4c0519");
@@ -899,7 +914,7 @@
         <div class="lab-stage-3d">
           <div>
             <div class="canvas-3d-box" style="height:215px;"><canvas id="enzCv"></canvas></div>
-            <div style="margin-top:8px;font-size:0.86rem;color:#22d3ee;">তাপমাত্রা: <strong id="tVal">37°C</strong> <input id="tRng" type="range" min="0" max="75" value="37" style="width:130px;vertical-align:middle;margin:0 8px;"/> <span id="tSt" style="color:#10b981;">সর্বোচ্চ সক্রিয়</span></div>
+            <div style="margin-top:8px;font-size:0.86rem;color:#22d3ee;">তাপমাত্রা: <strong id="tVal">37°C</strong> <input id="tRng" class="erc-range-slider" type="range" min="0" max="75" step="0.5" value="37" style="width:155px;vertical-align:middle;margin:0 8px;"/> <span id="tSt" style="color:#10b981;">সর্বোচ্চ সক্রিয়</span></div>
           </div>
           <div id="eOut" class="lab-readout"></div>
         </div>`;
@@ -917,21 +932,25 @@
         b.classList.add("active"); updMode(b.dataset.k);
       }, { signal }));
 
-      tr.addEventListener("input", () => {
-        const t = Number(tr.value); mountEl.querySelector("#tVal").textContent = `${t}°C`;
+      const updateLabLiveReadouts = () => {
+        const t = Number(tr.value);
+        syncSliderTrack(tr);
+        mountEl.querySelector("#tVal").textContent = `${Number.isInteger(t) ? t : t.toFixed(1)}°C`;
         const stEl = mountEl.querySelector("#tSt");
         if (t <= 10) { stEl.textContent = "নিষ্ক্রিয়প্রায়"; stEl.style.color = "#22d3ee"; }
         else if (t >= 35 && t <= 40) { stEl.textContent = "পরম তাপমাত্রা (সর্বোচ্চ)"; stEl.style.color = "#10b981"; }
-        else if (t >= 50) { stEl.textContent = "তাপে বিনষ্ট (Denatured)"; stEl.style.color = "#f43f5e"; }
+        else if (t >= 50) { stEl.textContent = "তাপে বিনষ্ট (Denatured ≥50°C)"; stEl.style.color = "#f43f5e"; }
         else { stEl.textContent = "ক্রিয়াশীল"; stEl.style.color = "#f59e0b"; }
-      }, { signal });
+      };
+      tr.addEventListener("input", updateLabLiveReadouts, { signal });
+      updateLabLiveReadouts();
       window.addEventListener("resize", () => { ({ ctx, w, h } = setupHiDPI(cv, getProfile)); }, { signal });
 
       updMode("induced");
 
       startLoop((now) => {
         const temp = Number(tr.value);
-        const isDenatured = temp >= 55;
+        const isDenatured = temp >= 50;
         const speed = temp <= 10 ? 0.002 : (isDenatured ? 0 : (temp >= 34 && temp <= 42 ? 0.014 : 0.008));
         cycle = (cycle + speed) % 1;
 
@@ -969,7 +988,7 @@
         // সাবস্ট্রেট ও প্রোডাক্ট অ্যানিমেশন
         if (isDenatured) {
           drawSphere(ctx, w * 0.72, ey, 20, "#f59e0b", "S");
-          ctx.fillStyle = "#f43f5e"; ctx.fillText("বিক্রিয়া বন্ধ (>55°C)", w * 0.72, ey + 42);
+          ctx.fillStyle = "#f43f5e"; ctx.fillText("বিক্রিয়া বন্ধ (≥50°C)", w * 0.72, ey + 42);
         } else if (curMode === "inhibit") {
           const bounceX = ex + 64 + Math.abs(Math.sin(now * 0.005)) * 75;
           drawSphere(ctx, bounceX, ey, 20, "#f59e0b", "S");
