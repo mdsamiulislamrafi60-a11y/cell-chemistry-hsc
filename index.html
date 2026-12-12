@@ -109,7 +109,7 @@
     .learned-log { margin-top: 12px; padding: 12px; background: #070b11; border-radius: 10px; font-size: 0.84rem; max-height: 220px; overflow-y: auto; }
 
     /* লেআউট শেল */
-    .app-shell { position: relative; z-index: 2; display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+    .app-shell { position: relative; z-index: 2; display: grid; grid-template-columns: 300px minmax(0, 1fr); width: 100%; max-width: 100vw; min-height: 100vh; overflow-x: clip; }
     .sidebar {
       background: rgba(10, 15, 23, 0.96); border-right: 1px solid var(--border-subtle);
       padding: 18px 14px; display: flex; flex-direction: column; gap: 12px;
@@ -129,7 +129,7 @@
     .nav-item:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.03); }
     .nav-item.active { background: linear-gradient(90deg, rgba(16, 185, 129, 0.2), rgba(34, 211, 238, 0.14)); border-color: var(--border-accent); color: #ecfdf5; font-weight: 700; }
 
-    .main-stage { display: flex; flex-direction: column; min-height: 100vh; }
+    .main-stage { display: flex; flex-direction: column; min-height: 100vh; min-width: 0; max-width: 100%; }
     .topbar, .bottombar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       padding: 11px 20px; background: rgba(10, 15, 23, 0.92); backdrop-filter: blur(12px);
@@ -143,21 +143,25 @@
     .file-diag-warn { margin: 12px 24px 0; padding: 12px 16px; border-radius: 12px; background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.5); color: #fecdd3; font-size: 0.88rem; }
 
     /* স্লাইড ও বোর্ড ব্যাজ */
-    .slide-viewport { flex: 1; width: 100%; max-width: 1220px; margin: 0 auto; padding: 24px 26px 46px; perspective: 1600px; }
+    .slide-viewport { flex: 1; width: 100%; min-width: 0; max-width: min(1220px, 100%); margin: 0 auto; padding: 24px 26px 46px; perspective: 1600px; }
     .slide-card {
       background: linear-gradient(165deg, rgba(18, 27, 40, 0.95), rgba(10, 15, 24, 0.98));
       border: 1px solid var(--border-subtle); border-radius: 22px;
       padding: 28px 30px; box-shadow: var(--shadow-3d);
+      width: 100%; min-width: 0; max-width: 100%;
+      overflow-wrap: anywhere; word-break: break-word;
     }
+    #slideBodyContent { min-width: 0; max-width: 100%; }
     .slide-badge {
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
       font-size: 0.82rem; font-weight: 700; color: var(--accent-cyan);
       padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle);
     }
     .slide-badge .wm { font-family: 'JetBrains Mono', monospace; color: var(--accent-emerald); }
-    .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; min-width: 0; max-width: 100%; }
     .title-row h2 {
-      margin: 0; font-size: 1.72rem; line-height: 1.3; flex: 1; min-width: 240px;
+      margin: 0; font-size: 1.72rem; line-height: 1.3; flex: 1 1 220px; min-width: 0; max-width: 100%;
+      overflow-wrap: anywhere;
       background: linear-gradient(90deg, #f8fafc, var(--accent-cyan));
       -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
@@ -166,7 +170,7 @@
       display: inline-block; padding: 2px 9px; border-radius: 999px;
       font-size: 0.74rem; font-weight: 700; color: #fde68a;
       background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.35);
-      white-space: nowrap;
+      max-width: 100%; white-space: normal;
     }
     .sub-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
     .sub-head h3 { margin: 0; font-size: 1.08rem; color: var(--accent-emerald); }
@@ -184,20 +188,21 @@
     .tr-chalk  { animation: depthEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
     .stagger-item { opacity: 0; animation: depthEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--d, 0ms); }
 
-    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin: 16px 0; }
-    .info-box { background: rgba(11, 17, 27, 0.9); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px 18px; }
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 14px; margin: 16px 0; min-width: 0; max-width: 100%; }
+    .info-box { background: rgba(11, 17, 27, 0.9); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px 18px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
     .info-box h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--accent-emerald); }
-    .callout-box { background: rgba(245, 158, 11, 0.08); border-left: 4px solid var(--accent-amber); border-radius: 12px; padding: 14px 18px; margin: 16px 0; }
-    .data-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+    .callout-box { background: rgba(245, 158, 11, 0.08); border-left: 4px solid var(--accent-amber); border-radius: 12px; padding: 14px 18px; margin: 16px 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+    .data-table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+    @media (min-width: 769px) { .data-table { display: table; } }
     .data-table th, .data-table td { border: 1px solid var(--border-subtle); padding: 10px 12px; text-align: left; }
     .data-table th { background: rgba(16, 185, 129, 0.14); color: var(--accent-cyan); font-weight: 700; }
 
     /* ২ডি SVG ও ৩ডি ল্যাব */
-    .board-svg-card { margin: 18px 0; background: #070c14; border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 14px; overflow: hidden; }
+    .board-svg-card { margin: 18px 0; background: #070c14; border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 14px; overflow: hidden; width: 100%; min-width: 0; max-width: 100%; }
     .board-svg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 15px; background: rgba(16, 185, 129, 0.08); border-bottom: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.88rem; font-weight: 700; }
     .board-svg-head em { font-style: normal; font-size: 0.75rem; color: var(--accent-amber); padding: 2px 9px; border-radius: 999px; background: rgba(245, 158, 11, 0.14); }
-    .board-svg-stage { padding: 14px; overflow-x: auto; }
-    .board-svg-stage svg { display: block; min-width: 500px; height: auto; }
+    .board-svg-stage { padding: 14px; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .board-svg-stage svg { display: block; width: 100%; min-width: 480px; height: auto; }
 
     .mini-lab-mount {
       margin-top: 24px; padding: 20px; border-radius: 18px;
@@ -227,7 +232,7 @@
     .cq-q-line { margin: 4px 0; }
     .cq-part { margin: 8px 0; padding-left: 10px; border-left: 2px solid rgba(34, 211, 238, 0.35); }
 
-    .mcq-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 9px; margin-top: 10px; }
+    .mcq-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 9px; margin-top: 10px; min-width: 0; max-width: 100%; }
     .opt-btn { text-align: left; padding: 10px 13px; border-radius: 10px; background: #090f18; border: 1px solid rgba(148, 163, 184, 0.18); font-size: 0.93rem; }
     .opt-btn.picked { border-color: var(--accent-cyan); background: rgba(34, 211, 238, 0.16); color: #e0f2fe; font-weight: 700; }
     .opt-btn.correct { background: rgba(16, 185, 129, 0.22); border-color: var(--accent-emerald); color: #d1fae5; font-weight: 700; }
@@ -346,19 +351,33 @@
     body.perf-lite .slide-card { box-shadow: none !important; }
 
     @media (max-width: 920px) {
-      .app-shell { grid-template-columns: 1fr; }
-      .sidebar { position: fixed; left: -320px; width: 285px; z-index: 650; transition: left 0.28s ease; }
+      .app-shell { grid-template-columns: minmax(0, 1fr); }
+      .sidebar { position: fixed; left: -320px; width: min(285px, 84vw); z-index: 650; transition: left 0.28s ease; }
       .sidebar.open { left: 0; }
-      .lab-stage-3d { grid-template-columns: 1fr; }
+      .lab-stage-3d { grid-template-columns: minmax(0, 1fr); }
       .slide-viewport { padding: 14px 12px 42px; }
     }
     @media (max-width: 768px) {
       .topbar { position: static; }
     }
     @media (max-width: 540px) {
-      .topbar { padding: 8px 12px; gap: 6px; }
+      body.font-md { --base-font: 16px; }
+      .topbar { padding: 8px 10px; gap: 6px; }
       .topbar button, .topbar select { padding: 6px 8px; font-size: 0.78rem; }
-      .topic-heading { font-size: 0.9rem; max-width: 175px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .topic-heading { font-size: 0.88rem; max-width: 165px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .slide-viewport { padding: 10px 8px 36px; }
+      .slide-card { padding: 16px 14px; border-radius: 16px; }
+      .title-row { flex-direction: column; gap: 8px; }
+      .title-row h2 { font-size: 1.32rem; flex: none; width: 100%; }
+      .info-box, .callout-box, .qa-card, .cq-card, .mcq-card { padding: 12px 13px; }
+      .board-svg-head { padding: 8px 11px; font-size: 0.82rem; }
+      .board-svg-stage { padding: 8px; }
+      .mini-lab-mount { padding: 12px; border-radius: 14px; }
+      .bottombar { padding: 9px 10px; gap: 6px; font-size: 0.82rem; }
+      .bottombar button { padding: 7px 10px; font-size: 0.8rem; }
+      .page-watermark { margin-left: 4px; padding: 2px 7px; font-size: 0.66rem; }
+      .tutor-drawer { right: 8px; bottom: 8px; width: calc(100vw - 16px); height: min(84vh, 620px); border-radius: 16px; }
+      .lock-card { padding: 24px 18px; }
     }
   </style>
 </head>
@@ -525,7 +544,7 @@
       <div id="tutorMessages" class="tutor-messages"></div>
       <div id="tutorChips" class="tutor-quick-chips"></div>
       <form id="tutorForm" class="tutor-form">
-        <input type="text" id="tutorInput" placeholder="কোষ রসায়নের যেকোনো প্রশ্ন লিখুন..." required />
+        <input type="text" id="tutorInput" placeholder="কোষ রসায়ন বা যেকোনো বিষয়ের প্রশ্ন লিখুন..." required />
         <button type="submit">জিজ্ঞাসা</button>
       </form>
     </div>
@@ -1575,11 +1594,60 @@
       };
     }
 
+    async function fetchWikiFallback(rawQuery) {
+      const cleanQ = String(rawQuery || "")
+        .replace(/^(what is|who is|define|explain|tell me about|কী|কি|কাকে বলে|সম্পর্কে বলো|ব্যাখ্যা করো)\s+/i, "")
+        .replace(/[?।!]+$/g, "")
+        .trim();
+      if (!cleanQ || cleanQ.length < 2) return null;
+      const isBn = /[ঀ-৿]/.test(cleanQ);
+      const langs = isBn ? ["bn", "en"] : ["en", "bn"];
+
+      for (const lang of langs) {
+        try {
+          const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&srlimit=1&format=json&origin=*`;
+          const sResp = await fetch(searchUrl);
+          if (!sResp.ok) continue;
+          const sJson = await sResp.json();
+          const hit = sJson?.query?.search?.[0];
+          if (!hit?.title) continue;
+
+          const sumUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`;
+          const pResp = await fetch(sumUrl);
+          if (!pResp.ok) continue;
+          const pJson = await pResp.json();
+          const extract = (pJson?.extract || "").trim();
+          if (extract && extract.length >= 25) {
+            const pageUrl = pJson?.content_urls?.desktop?.page || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(hit.title)}`;
+            return { title: pJson.title || hit.title, extract, url: pageUrl, lang };
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
     async function askTeacherAsync(query) {
       const st = getStats(); st.qCount++; try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (_) {} updateAiStat();
       const offlineRes = answerQuery(query, false);
       const apiKey = (localStorage.getItem(VISION_KEY) || "").trim();
-      if (!apiKey) return offlineRes;
+
+      // API Key না থাকলে এবং প্রশ্নটি স্থানীয় পাঠ্যবইয়ের বাইরে হলে ফ্রি উইকিপিডিয়া নলেজ ফলব্যাক
+      if (!apiKey) {
+        if (offlineRes.isFallback) {
+          const wiki = await fetchWikiFallback(query);
+          if (wiki) {
+            autoSaveToMemory(wiki.title, wiki.extract, expandQueryTokens(query).slice(0, 6));
+            const srcHtml = `<div class="web-sources-box"><strong>🌐 সোর্স (${wiki.lang === "bn" ? "বাংলা" : "English"} Wikipedia):</strong> <a href="${esc(wiki.url)}" target="_blank" rel="noopener noreferrer">${esc(wiki.title)}</a></div>`;
+            return {
+              title: wiki.title,
+              plain: `${wiki.title}। ${wiki.extract}`,
+              isFallback: false,
+              html: `<div class="tutor-card"><h4>🌐 অনলাইন জ্ঞানভাণ্ডার: ${esc(wiki.title)}</h4><p>${esc(wiki.extract)}</p>${srcHtml}${buildOfflineHelperBar(query, wiki.title, wiki.extract)}</div>`
+            };
+          }
+        }
+        return offlineRes;
+      }
 
       const useGrounding = Boolean(document.getElementById("groundingToggle")?.checked ?? true);
       const contextSnippet = offlineRes.plain.slice(0, 2200);
