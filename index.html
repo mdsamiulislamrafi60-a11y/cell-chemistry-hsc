@@ -44,6 +44,9 @@
     body.font-lg { --base-font: 21px; }
     body.font-xl { --base-font: 24px; }
     .hidden { display: none !important; }
+    .owner-only { display: none !important; }
+    body.owner-mode .owner-only { display: inline-flex !important; }
+    body.owner-mode .live-ai-bar.owner-only { display: flex !important; }
 
     #bg3DCanvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.42; }
 
@@ -497,7 +500,7 @@
           <button id="replayAnimBtn" type="button">Replay</button>
           <button id="openTutorBtn" type="button" class="accent-btn">ERC-YAN শিক্ষক AI</button>
           <button id="lockAppTopBtn" type="button">লক</button>
-          <button id="ownerTriggerTop" type="button">ওনার</button>
+          <button id="ownerTriggerTop" class="owner-only" type="button">ওনার</button>
         </div>
       </header>
 
@@ -536,7 +539,7 @@
     </div>
 
     <div id="tabAsk" class="tutor-panel">
-      <div class="live-ai-bar">
+      <div class="live-ai-bar owner-only">
         <label><input type="checkbox" id="groundingToggle" checked /> Google Search গ্রাউন্ডিং</label>
         <input type="password" id="quickApiKeyInput" placeholder="Gemini API Key (লাইভ AI)" />
         <button type="button" id="quickApiKeySaveBtn" class="mini-act">সেভ</button>
@@ -681,11 +684,16 @@
       return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
     }
 
-    const DEFAULT_PASS = "ERC2026";
-    const DEFAULT_PIN_HASH = "bb156a9ef2b1c974";
-    const CFG_KEY = "erc_yan_ch3_pass_cfg_v6", READ_KEY = "erc_yan_ch3_read_v5", LEARNED_KEY = "erc_yan_ch3_learned_v5", STATS_KEY = "erc_yan_ch3_stats_v5", VISION_KEY = "erc_yan_ch3_vision_key_v5", UI_PREF_KEY = "erc_yan_ch3_uipref_v1";
+    const DEFAULT_PASS = "2027";
+    const DEFAULT_PIN_HASH = "15fbbd7e4dbf1190";
+    const CFG_KEY = "erc_yan_ch3_pass_cfg_v7", READ_KEY = "erc_yan_ch3_read_v5", LEARNED_KEY = "erc_yan_ch3_learned_v5", STATS_KEY = "erc_yan_ch3_stats_v5", VISION_KEY = "erc_yan_ch3_vision_key_v5", UI_PREF_KEY = "erc_yan_ch3_uipref_v1";
 
     let isUnlocked = false;
+    let isOwnerSession = false;
+
+    function syncRoleUI() {
+      document.body.classList.toggle("owner-mode", Boolean(isOwnerSession));
+    }
     let appCfg = {
       studentPass: DEFAULT_PASS,
       ownerPinHash: DEFAULT_PIN_HASH,
@@ -751,6 +759,9 @@
         return;
       }
       if (val === appCfg.studentPass) {
+        isOwnerSession = false;
+        syncRoleUI();
+        document.getElementById("ownerModal")?.classList.add("hidden");
         isUnlocked = true;
         curIdx = 0;
         errEl.textContent = "";
@@ -1447,13 +1458,13 @@
       const safeTitle = esc(title), safeAns = esc(plainAns);
       return `<div class="tutor-actions-row">
         <button type="button" class="mini-act" onclick="window.ERC_VOICE.speak(${JSON.stringify(plainAns)})">বাংলায় শুনুন</button>
-        <button type="button" class="mini-act promo-btn" data-kind="sq" data-t="${safeTitle}" data-a="${safeAns}">+ SQ</button>
-        <button type="button" class="mini-act promo-btn" data-kind="cq" data-t="${safeTitle}" data-a="${safeAns}">+ CQ</button>
-        <button type="button" class="mini-act promo-btn" data-kind="mcq" data-t="${safeTitle}" data-a="${safeAns}">+ MCQ</button>
+        <button type="button" class="mini-act promo-btn owner-only" data-kind="sq" data-t="${safeTitle}" data-a="${safeAns}">+ SQ</button>
+        <button type="button" class="mini-act promo-btn owner-only" data-kind="cq" data-t="${safeTitle}" data-a="${safeAns}">+ CQ</button>
+        <button type="button" class="mini-act promo-btn owner-only" data-kind="mcq" data-t="${safeTitle}" data-a="${safeAns}">+ MCQ</button>
       </div>
       <div class="offline-helper-bar">
         <a class="google-search-link" href="${gUrl}" target="_blank" rel="noopener noreferrer">🔎 Google-এ খুঁজুন</a>
-        <button type="button" class="mini-act focus-key-btn">⚡ লাইভ AI চালু</button>
+        <button type="button" class="mini-act focus-key-btn owner-only">⚡ লাইভ AI চালু</button>
       </div>`;
     }
 
@@ -1694,9 +1705,9 @@
       box.innerHTML = filtered.slice(0, 30).map((it) => {
         const preview = it.ans.length > 140 ? it.ans.slice(0, it.ans.lastIndexOf(" ", 140) > 20 ? it.ans.lastIndexOf(" ", 140) : 140) + "..." : it.ans;
         return `<div class="mem-item-card"><strong>${esc(it.title)}</strong><div style="margin-top:4px;color:#cbd5e1;">${esc(preview)}</div><div class="tutor-actions-row">
-          <button type="button" class="mini-act promo-btn" data-kind="sq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ SQ</button>
-          <button type="button" class="mini-act promo-btn" data-kind="cq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ CQ</button>
-          <button type="button" class="mini-act promo-btn" data-kind="mcq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ MCQ</button>
+          <button type="button" class="mini-act promo-btn owner-only" data-kind="sq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ SQ</button>
+          <button type="button" class="mini-act promo-btn owner-only" data-kind="cq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ CQ</button>
+          <button type="button" class="mini-act promo-btn owner-only" data-kind="mcq" data-t="${esc(it.title)}" data-a="${esc(it.ans)}">+ MCQ</button>
           <button type="button" class="mini-act mem-del-btn" data-id="${esc(it.id)}" style="color:#fda4af;">মুছুন</button>
         </div></div>`;
       }).join("");
@@ -1900,6 +1911,7 @@
       nav.querySelectorAll(".nav-item").forEach((b) => b.addEventListener("click", () => { curIdx = Number(b.dataset.i); renderCurrentSlide(); window.scrollTo(0, 0); document.getElementById("sidebar")?.classList.remove("open"); }));
       document.getElementById("topicSearch").addEventListener("input", (e) => { const q = e.target.value.trim().toLowerCase(); nav.querySelectorAll(".nav-item").forEach((b) => { b.style.display = !q || b.textContent.toLowerCase().includes(q) ? "" : "none"; }); });
 
+      syncRoleUI();
       syncSpecUI();
       syncLockScreen();
       updateAiStat();
@@ -1909,6 +1921,8 @@
 
       document.getElementById("lockAppTopBtn").addEventListener("click", () => {
         isUnlocked = false;
+        isOwnerSession = false;
+        syncRoleUI();
         ERC_VOICE.stop();
         window.ERC_LABS?.cleanupAll?.();
         syncLockScreen();
@@ -1929,6 +1943,8 @@
       document.getElementById("verifyOwnerBtn").addEventListener("click", () => {
         const entered = (document.getElementById("ownerPinInput").value || "").trim();
         if (entered && hashPin(entered) === appCfg.ownerPinHash) {
+          isOwnerSession = true;
+          syncRoleUI();
           document.getElementById("ownerAuthStep").classList.add("hidden");
           document.getElementById("ownerControls").classList.remove("hidden");
           document.getElementById("newStudentPass").value = appCfg.studentPass;
@@ -1968,6 +1984,8 @@
       });
       document.getElementById("lockNowBtn").addEventListener("click", () => {
         isUnlocked = false;
+        isOwnerSession = false;
+        syncRoleUI();
         document.getElementById("ownerModal").classList.add("hidden");
         syncLockScreen();
       });
